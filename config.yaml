@@ -12,6 +12,7 @@ footnotereturnlinkcontents: "↩"
 #paginate: 10
 #pagination.pagerSize: 10
 enableEmoji: true
+hasCJKLanguage: true
 
 permalinks:
   note: "/note/:year/:month/:day/:slug/"
@@ -26,29 +27,29 @@ sitemap:
   priority: -1
 
 menu:
-  main:
-    - name: Home
-      url: "/"
-      weight: 1
-    - name: Posts
+  footer:
+    - name: 文章
       url: "post/"
+      weight: 1
+    - name: 随笔
+      url: "note/"
       weight: 2
-    - name: Tags
+    - name: 标签
       url: "tags/"
       weight: 3
-    - name: About
+    - name: 关于
       url: "about/"
       weight: 4
-    - name: Note
-      url: "note/"
-      weight: 5
-    - name: Subscribe
+    - name: RSS
       url: "index.xml"
+      weight: 5
+    - name: GitHub
+      url: "https://github.com/qiref"
+      weight: 6
 
 params:
-  description: "A website built through Hugo and hugo-zen."
-  footer: "&copy; powered by [Hugo](https://gohugo.io/) & [Hugo Zen](https://github.com/qiref/hugo-zen)  2017 -- {Year} | [Github](https://github.com/qiref) "
-  homePostLimit: 25
+  description: "大道至简 — 技术架构、源码解析与个人随笔。"
+  since: 2017
   enableHeatmap: true
   enableSearch: true
   utterances:
@@ -56,6 +57,7 @@ params:
     issueTerm: "pathname"
     label: "Comment"
     theme: "github-light"
+    darkTheme: "github-dark"
 
 markup:
   tableOfContents:

@@ -1,15 +1,23 @@
 <!DOCTYPE html>
-<html lang="cn-zh">
+<html lang="zh-CN">
   <head>
 	<meta name="generator" content="Hugo 0.127.0">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>大道至简</title>
-    <link rel="stylesheet" href="/css/style.css" />
-    <link rel="stylesheet" href="/css/fonts.css" />
-    <link rel="stylesheet" href="/css/custom.css" />
-    <link rel="stylesheet" href="/css/hugo-zen.css" />
-    <link rel="stylesheet" href="/css/heatmap.css" />
+    <meta name="description" content="大道至简 — 技术架构、源码解析与个人随笔。">
+    <link rel="alternate" type="application/rss&#43;xml" href="https://qiref.github.io/index.xml" title="大道至简">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('hugo-zen-mode');
+          var mode = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-mode', mode);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/hugo-zen.css">
     
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-PGMJFXZJRT"></script>
     <script>
@@ -20,484 +28,896 @@
     </script>
     
   </head>
-
-  <body>
-    <nav>
-    <ul class="menu">
-      
-      <li><a href="/">Home</a></li>
-      
-      <li><a href="/post/">Posts</a></li>
-      
-      <li><a href="/tags/">Tags</a></li>
-      
-      <li><a href="/about/">About</a></li>
-      
-      <li><a href="/note/">Note</a></li>
-      
-      <li><a href="/index.xml">Subscribe</a></li>
-      
-      
-      <li class="search-container">
-        <button type="button" id="search-trigger" class="search-trigger" aria-label="搜索文章 (⌘K)" title="搜索 (⌘K)">
-          <svg class="search-trigger-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-            <path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path>
-          </svg>
-          <span class="search-trigger-kbd">⌘K</span>
-        </button>
-      </li>
-      
-    </ul>
-    <hr/>
-    </nav>
-
-    
-    <div id="search-modal" class="search-modal" aria-hidden="true" data-search-index="/index.json">
+  <body class="is-home">
+    <div id="search-modal" class="search-modal" aria-hidden="true"
+         data-search-index="/index.json"
+         data-url-home="/"
+         data-url-post="/post/"
+         data-url-note="/note/"
+         data-url-tags="/tags/"
+         data-url-about="/about/">
       <div class="search-backdrop" id="search-backdrop"></div>
-      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索与快捷跳转">
         <div class="search-header">
           <svg class="search-input-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
             <path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path>
           </svg>
-          <input type="text" id="search-input" placeholder="搜索文章标题或内容..." autocomplete="off" spellcheck="false">
+          <input type="text" id="search-input" placeholder="搜索文章标题、标签或正文..." autocomplete="off" spellcheck="false">
           <button type="button" id="search-clear" class="search-clear" aria-label="清空输入" hidden>&times;</button>
           <kbd class="search-esc" id="search-esc-btn" title="关闭 (ESC)">ESC</kbd>
         </div>
         <div id="search-results" class="search-body"></div>
         <div class="search-footer">
           <div class="search-hints">
-            <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
-            <span><kbd>↵</kbd> 打开</span>
-            <span><kbd>ESC</kbd> 关闭</span>
+            <span>↑↓ 选择</span>
+            <span>·</span>
+            <span>↵ 打开</span>
+            <span>·</span>
+            <span>ESC 关闭</span>
           </div>
           <div id="search-count" class="search-count"></div>
         </div>
       </div>
     </div>
-    
-
-
-
-
-
-
-
-<ul class="post-list">
-  
-  <li class="post-item">
-    <span class="date">2026/01/05</span>
-    <a href="/post/2026/01/05/flink%E6%BA%90%E7%A0%81-rpc%E4%BD%93%E7%B3%BB/">Flink源码-RPC体系</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2025/12/26</span>
-    <a href="/post/2025/12/26/flink%E6%BA%90%E7%A0%81-jobmanager%E4%BD%9C%E4%B8%9A%E6%8F%90%E4%BA%A4%E4%B8%8E%E8%B0%83%E5%BA%A6/">Flink源码-Jobmanager作业提交与调度</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2025/12/25</span>
-    <a href="/post/2025/12/25/flink%E6%BA%90%E7%A0%81-completablefuture%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B/">Flink源码-CompletableFuture异步编程</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2025/12/04</span>
-    <a href="/post/2025/12/04/flink%E6%BA%90%E7%A0%81-flink-client/">Flink源码-Flink Client</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2025/12/04</span>
-    <a href="/post/2025/12/04/flink%E6%BA%90%E7%A0%81%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%8D%97/">Flink源码学习指南</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2025/11/05</span>
-    <a href="/post/2025/11/05/hash-bucket/">Hash bucket</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2025/10/23</span>
-    <a href="/post/2025/10/23/tcp/udp%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE%E5%AE%9E%E8%B7%B5/">TCP/UDP网络协议实践</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2025/07/18</span>
-    <a href="/post/2025/07/18/chuck-based-%E5%88%86%E5%B8%83%E5%BC%8F%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%E8%B0%83%E5%BA%A6/">Chuck Based 分布式定时任务调度</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2025/05/30</span>
-    <a href="/post/2025/05/30/%E5%AE%B9%E5%99%A8%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90-%E5%8D%95%E4%B8%BB%E6%9C%BA%E5%AE%B9%E5%99%A8%E7%BD%91%E7%BB%9C/">容器网络原理分析-单主机容器网络</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2025/01/01</span>
-    <a href="/post/2025/01/01/paxos%E6%8E%A8%E5%AF%BC%E8%BF%87%E7%A8%8B/">Paxos推导过程</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2024/07/25</span>
-    <a href="/post/2024/07/25/%E4%B8%A4%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4%E5%92%8C%E4%B8%89%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4/">两阶段提交和三阶段提交</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2024/05/21</span>
-    <a href="/post/2024/05/21/%E5%85%B3%E4%BA%8E%E9%94%81%E7%9A%84%E6%80%9D%E8%80%83%E5%92%8C%E6%80%BB%E7%BB%93%E4%BA%8C/">关于锁的思考和总结(二)</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2024/05/15</span>
-    <a href="/post/2024/05/15/%E5%85%B3%E4%BA%8E%E9%94%81%E7%9A%84%E6%80%9D%E8%80%83%E5%92%8C%E6%80%BB%E7%BB%93%E4%B8%80/">关于锁的思考和总结(一)</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2024/02/23</span>
-    <a href="/post/2024/02/23/go-ppfof%E5%B7%A5%E5%85%B7%E4%BD%BF%E7%94%A8/">Go ppfof工具使用</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2023/12/05</span>
-    <a href="/post/2023/12/05/b-%E6%A0%91/">B+树</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2023/10/13</span>
-    <a href="/post/2023/10/13/log-structured-merge-tree/">Log Structured Merge Tree</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2023/10/01</span>
-    <a href="/post/2023/10/01/skip-lists-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/">Skip Lists 阅读笔记</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2023/08/09</span>
-    <a href="/post/2023/08/09/dblog-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/">DBLog 阅读笔记</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2023/06/26</span>
-    <a href="/post/2023/06/26/java%E8%BF%9B%E7%A8%8B%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7/">Java进程分析工具</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2023/05/16</span>
-    <a href="/post/2023/05/16/the-dataflow-model-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/">The Dataflow Model 阅读笔记</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2023/05/12</span>
-    <a href="/post/2023/05/12/%E5%A0%86%E5%92%8C%E5%A0%86%E6%8E%92%E5%BA%8F/">堆和堆排序</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2023/05/08</span>
-    <a href="/post/2023/05/08/chandy-lamport-%E7%AE%97%E6%B3%95%E7%AC%94%E8%AE%B0/">Chandy-Lamport 算法笔记</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2023/04/28</span>
-    <a href="/post/2023/04/28/go%E8%AF%AD%E8%A8%80%E7%94%9F%E4%BA%A7%E8%80%85%E6%B6%88%E8%B4%B9%E8%80%85%E6%A8%A1%E5%9E%8B/">Go语言生产者消费者模型</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2023/04/28</span>
-    <a href="/post/2023/04/28/go%E8%AF%AD%E8%A8%80%E5%AE%9E%E7%8E%B0-bitmap/">Go语言实现 bitmap</a>
-  </li>
-  
-  <li class="post-item">
-    <span class="date">2023/04/27</span>
-    <a href="/post/2023/04/27/go%E8%AF%AD%E8%A8%80%E5%AE%9E%E7%8E%B0-lru/">Go语言实现 LRU</a>
-  </li>
-  
-</ul>
-
-
-
-<div id="blog-heatmap">
-  <div class="heatmap-container">
-    <table class="heatmap-table">
-      <thead>
-        <tr id="month-header"><th></th></tr>
-      </thead>
-      <tbody id="heatmap-body"></tbody>
-    </table>
-  </div>
+<main class="home-container">
+  <h1 class="sr-only">大道至简</h1>
+  <div class="home-toolbar">
+    <div class="home-brand-col">
+      <a class="home-brand" href="/">大道至简</a>
+    </div>
+    <div class="home-toolbar-main">
+      <nav class="home-tabs" role="tablist" aria-label="文章筛选">
+        <button class="home-tab is-active" type="button" role="tab" aria-selected="true" data-filter="post">技术文章<span class="tab-count">63</span></button>
+        <button class="home-tab" type="button" role="tab" aria-selected="false" data-filter="note">思考随笔<span class="tab-count">19</span></button>
+        <button class="home-tab" type="button" role="tab" aria-selected="false" data-filter="all">全部<span class="tab-count">82</span></button>
+      </nav>
+      <div class="page-tools">
+  <button type="button" class="page-tool-btn page-search-btn" data-search-trigger aria-label="站内搜索 (⌘K)" title="搜索与跳转 (⌘K)">
+    <svg class="page-search-icon" width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7.5"/>
+      <path d="M20.5 20.5 16.4 16.4"/>
+    </svg>
+    <span class="page-search-kbd" aria-hidden="true">
+      <svg class="kbd-shortcut-svg" width="26" height="14" viewBox="0 0 38 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.5 5V15a2.5 2.5 0 1 0 2.5-2.5H5a2.5 2.5 0 1 0 2.5 2.5V5a2.5 2.5 0 1 0-2.5 2.5h10a2.5 2.5 0 1 0-2.5-2.5Z"/>
+        <path d="M24.5 2.5V17.5M34.5 2.5L24.5 11.2M27.7 8.4L35 17.5"/>
+      </svg>
+    </span>
+  </button>
+  <button type="button" class="page-tool-btn page-theme-btn" data-theme-toggle aria-label="切换浅色/深色模式" title="切换浅色/深色模式">
+    <svg class="icon-sun" width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
 </div>
 
-<script>
-  const blogPosts = [
-    
-    { date: "2026-11-11", title: "关于写作" },
-    
-    { date: "2026-10-21", title: "理论解释问题模板" },
-    
-    { date: "2026-10-21", title: "剩余价值理论解释贫富差距问题" },
-    
-    { date: "2026-01-05", title: "Flink源码-RPC体系" },
-    
-    { date: "2025-12-26", title: "Flink源码-Jobmanager作业提交与调度" },
-    
-    { date: "2025-12-25", title: "Flink源码-CompletableFuture异步编程" },
-    
-    { date: "2025-12-24", title: "龟龟投资策略" },
-    
-    { date: "2025-12-04", title: "Flink源码-Flink Client" },
-    
-    { date: "2025-12-04", title: "Flink源码学习指南" },
-    
-    { date: "2025-11-05", title: "Hash bucket" },
-    
-    { date: "2025-10-23", title: "TCP\/UDP网络协议实践" },
-    
-    { date: "2025-09-25", title: "红楼梦人物关系" },
-    
-    { date: "2025-07-25", title: "20250725 English Learning Journal" },
-    
-    { date: "2025-07-18", title: "Chuck Based 分布式定时任务调度" },
-    
-    { date: "2025-07-09", title: "20250709 English Learning Journal" },
-    
-    { date: "2025-07-07", title: "20250707 English Learning Journal" },
-    
-    { date: "2025-07-01", title: "20250701 English Learning Journal" },
-    
-    { date: "2025-06-30", title: "20250630 English Learning Journal" },
-    
-    { date: "2025-06-25", title: "20250625 English Learning Journal" },
-    
-    { date: "2025-06-24", title: "20250624 English Learning Journal" },
-    
-    { date: "2025-06-19", title: "20250619 English Learning Journal" },
-    
-    { date: "2025-06-18", title: "20250618 English Learning Journal" },
-    
-    { date: "2025-06-17", title: "20250617 English Learning Journal" },
-    
-    { date: "2025-06-16", title: "20250616 English Learning Journal" },
-    
-    { date: "2025-06-15", title: "20250615 English Learning Journal" },
-    
-    { date: "2025-06-13", title: "20250613 English Learning Journal" },
-    
-    { date: "2025-06-12", title: "20250612 English Learning Journal" },
-    
-    { date: "2025-05-30", title: "容器网络原理分析-单主机容器网络" },
-    
-    { date: "2025-01-01", title: "Paxos推导过程" },
-    
-    { date: "2024-07-25", title: "两阶段提交和三阶段提交" },
-    
-    { date: "2024-05-21", title: "关于锁的思考和总结(二)" },
-    
-    { date: "2024-05-15", title: "关于锁的思考和总结(一)" },
-    
-    { date: "2024-02-23", title: "Go ppfof工具使用" },
-    
-    { date: "2023-12-05", title: "B\u002b树" },
-    
-    { date: "2023-10-13", title: "Log Structured Merge Tree" },
-    
-    { date: "2023-10-01", title: "Skip Lists 阅读笔记" },
-    
-    { date: "2023-08-09", title: "DBLog 阅读笔记" },
-    
-    { date: "2023-06-26", title: "Java进程分析工具" },
-    
-    { date: "2023-05-16", title: "The Dataflow Model 阅读笔记" },
-    
-    { date: "2023-05-12", title: "堆和堆排序" },
-    
-    { date: "2023-05-08", title: "Chandy-Lamport 算法笔记" },
-    
-    { date: "2023-04-28", title: "Go语言生产者消费者模型" },
-    
-    { date: "2023-04-28", title: "Go语言实现 bitmap" },
-    
-    { date: "2023-04-27", title: "Go语言实现 LRU" },
-    
-    { date: "2023-03-28", title: "Flink内存模型" },
-    
-    { date: "2023-03-24", title: "Flink类加载机制" },
-    
-    { date: "2023-03-24", title: "Java双亲委派" },
-    
-    { date: "2023-03-24", title: "Go语言单例模式" },
-    
-    { date: "2023-03-23", title: "Flink反压" },
-    
-    { date: "2023-03-22", title: "Arthas火焰图使用" },
-    
-    { date: "2022-03-13", title: "Flink Append流、Retract流、Upsert流" },
-    
-    { date: "2022-03-04", title: "Flink Checkpoint机制" },
-    
-    { date: "2022-02-25", title: "Flink时间语义" },
-    
-    { date: "2022-02-23", title: "Flink基本架构" },
-    
-    { date: "2022-02-22", title: "Flink WordCount" },
-    
-    { date: "2022-02-19", title: "Go语言cobra" },
-    
-    { date: "2022-01-11", title: "ProtoBuf数据协议" },
-    
-    { date: "2021-08-25", title: "Log4j2按照时间和日志大小滚动" },
-    
-    { date: "2021-08-09", title: "Git-rebase用法.md" },
-    
-    { date: "2021-07-08", title: "Git工程拆分" },
-    
-    { date: "2021-06-29", title: "Kubernates中的pod" },
-    
-    { date: "2021-06-23", title: "Docker构建Go工程镜像" },
-    
-    { date: "2021-06-21", title: "Docker入门" },
-    
-    { date: "2021-06-21", title: "Kubernates组件" },
-    
-    { date: "2021-06-19", title: "Go语言实现httpServer" },
-    
-    { date: "2021-06-17", title: "Go语言反射" },
-    
-    { date: "2021-06-15", title: "Go语言defer、panic、recover" },
-    
-    { date: "2021-06-10", title: "Go语言包管理" },
-    
-    { date: "2021-06-09", title: "Go语言channel" },
-    
-    { date: "2021-06-05", title: "Go语言接口" },
-    
-    { date: "2021-06-05", title: "Go语言指针" },
-    
-    { date: "2021-06-03", title: "Go语言goroutine" },
-    
-    { date: "2021-06-01", title: "Go语言基本数据结构" },
-    
-    { date: "2021-05-31", title: "Go语言变量" },
-    
-    { date: "2020-10-21", title: "MySQL执行计划" },
-    
-    { date: "2019-12-14", title: "Centos搭建公共yum源" },
-    
-    { date: "2019-09-04", title: "逆波兰表达式算法" },
-    
-    { date: "2019-07-27", title: "spark学习笔记-RDD基础算子" },
-    
-    { date: "2019-07-11", title: "SpringBoot HBase" },
-    
-    { date: "2019-07-11", title: "工厂模式" },
-    
-    { date: "2019-06-16", title: "Git学习笔记" },
-    
-    { date: "2019-06-16", title: "SpringBoot中使用AOP" },
-    
-  ];
-</script>
+    </div>
+  </div>
 
-<script>
-(function() {
-  const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const WEEKS_PER_MONTH = 4;
-  const YEARS_TO_SHOW = 5;
-  
-  function generateHeatmap() {
-    const currentYear = new Date().getFullYear();
-    const years = Array.from({ length: YEARS_TO_SHOW }, (_, i) => currentYear - YEARS_TO_SHOW + i + 1);
-    
-    const postCounts = {};
-    blogPosts.forEach(post => {
-      const date = new Date(post.date);
-      const year = date.getFullYear();
-      const month = date.getMonth() + 1;
-      const week = Math.min(Math.ceil(date.getDate() / 7), WEEKS_PER_MONTH);
-      const key = `${year}-${String(month).padStart(2, '0')}-W${week}`;
-      
-      if (!postCounts[key]) postCounts[key] = { count: 0, titles: [] };
-      postCounts[key].count++;
-      postCounts[key].titles.push(post.title);
-    });
-    
-    const maxCount = Math.max(...Object.values(postCounts).map(v => v.count), 1);
-    
-    
-    const headerRow = document.getElementById('month-header');
-    headerRow.innerHTML = '<th></th>';
-    MONTH_NAMES.forEach(month => {
-      const th = document.createElement('th');
-      th.textContent = month;
-      th.colSpan = WEEKS_PER_MONTH;
-      headerRow.appendChild(th);
-    });
-    
-    
-    const tbody = document.getElementById('heatmap-body');
-    tbody.innerHTML = '';
-    
-    years.forEach(year => {
-      const row = document.createElement('tr');
-      const yearCell = document.createElement('td');
-      yearCell.textContent = year;
-      row.appendChild(yearCell);
-      
-      for (let month = 1; month <= 12; month++) {
-        for (let week = 1; week <= WEEKS_PER_MONTH; week++) {
-          const key = `${year}-${String(month).padStart(2, '0')}-W${week}`;
-          const td = document.createElement('td');
-          const cell = document.createElement('div');
-          cell.className = 'heatmap-cell';
-          
-          const data = postCounts[key];
-          const weekStartDay = (week - 1) * 7 + 1;
-          const dateObj = new Date(year, month - 1, weekStartDay);
-          const isFuture = dateObj > new Date();
-          
-          if (data) {
-            const { count, titles } = data;
-            const level = count === 0 ? 0 : 
-                         count <= maxCount * 0.25 ? 1 :
-                         count <= maxCount * 0.5 ? 2 :
-                         count <= maxCount * 0.75 ? 3 : 4;
-            
-            cell.classList.add(`level-${level}`);
-            const titleList = titles.slice(0, 5).join('\n• ');
-            const more = titles.length > 5 ? `\n... and ${titles.length - 5} more` : '';
-            cell.title = `${MONTH_NAMES[month - 1]} ${year} Week ${week}: ${count} post${count > 1 ? 's' : ''}\n\n• ${titleList}${more}`;
-          } else if (isFuture) {
-            cell.classList.add('empty');
-          } else {
-            cell.classList.add('level-0');
-            cell.title = `${MONTH_NAMES[month - 1]} ${year} Week ${week}: No posts`;
-          }
-          
-          td.appendChild(cell);
-          row.appendChild(td);
-        }
-      }
-      
-      tbody.appendChild(row);
-    });
-  }
-  
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', generateHeatmap);
-  } else {
-    generateHeatmap();
-  }
-})();
-</script>
+  <section class="archive-stream" id="home-archive">
+    <div class="archive-year-group" id="year-2026" data-year-group data-year="2026">
+      <div class="archive-year-col">
+        <span class="archive-year">2026</span>
+      </div>
+      <ul class="archive-list">
+        <li class="archive-row" data-section="note">
+          <a href="/note/2026/11/11/%E5%85%B3%E4%BA%8E%E5%86%99%E4%BD%9C/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">关于写作</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2026-11-11">11 / 11</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2026/10/21/%E7%90%86%E8%AE%BA%E8%A7%A3%E9%87%8A%E9%97%AE%E9%A2%98%E6%A8%A1%E6%9D%BF/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">理论解释问题模板</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2026-10-21">10 / 21</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2026/10/21/%E5%89%A9%E4%BD%99%E4%BB%B7%E5%80%BC%E7%90%86%E8%AE%BA%E8%A7%A3%E9%87%8A%E8%B4%AB%E5%AF%8C%E5%B7%AE%E8%B7%9D%E9%97%AE%E9%A2%98/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">剩余价值理论解释贫富差距问题</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2026-10-21">10 / 21</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2026/01/05/flink%E6%BA%90%E7%A0%81-rpc%E4%BD%93%E7%B3%BB/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Flink源码-RPC体系</span>
+                <span class="archive-tag-inline">#Flink</span>
+            </span>
+            <time class="archive-date" datetime="2026-01-05">01 / 05</time>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="archive-year-group" id="year-2025" data-year-group data-year="2025">
+      <div class="archive-year-col">
+        <span class="archive-year">2025</span>
+      </div>
+      <ul class="archive-list">
+        <li class="archive-row" data-section="post">
+          <a href="/post/2025/12/26/flink%E6%BA%90%E7%A0%81-jobmanager%E4%BD%9C%E4%B8%9A%E6%8F%90%E4%BA%A4%E4%B8%8E%E8%B0%83%E5%BA%A6/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Flink源码-Jobmanager作业提交与调度</span>
+                <span class="archive-tag-inline">#Flink</span>
+            </span>
+            <time class="archive-date" datetime="2025-12-26">12 / 26</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2025/12/25/flink%E6%BA%90%E7%A0%81-completablefuture%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Flink源码-CompletableFuture异步编程</span>
+                <span class="archive-tag-inline">#Flink</span>
+            </span>
+            <time class="archive-date" datetime="2025-12-25">12 / 25</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/12/24/%E9%BE%9F%E9%BE%9F%E6%8A%95%E8%B5%84%E7%AD%96%E7%95%A5/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">龟龟投资策略</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-12-24">12 / 24</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2025/12/04/flink%E6%BA%90%E7%A0%81-flink-client/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Flink源码-Flink Client</span>
+                <span class="archive-tag-inline">#Flink</span>
+            </span>
+            <time class="archive-date" datetime="2025-12-04">12 / 04</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2025/12/04/flink%E6%BA%90%E7%A0%81%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%8D%97/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Flink源码学习指南</span>
+                <span class="archive-tag-inline">#Flink</span>
+            </span>
+            <time class="archive-date" datetime="2025-12-04">12 / 04</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2025/11/05/hash-bucket/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Hash bucket</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2025-11-05">11 / 05</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2025/10/23/tcp/udp%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE%E5%AE%9E%E8%B7%B5/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">TCP/UDP网络协议实践</span>
+            </span>
+            <time class="archive-date" datetime="2025-10-23">10 / 23</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/09/25/%E7%BA%A2%E6%A5%BC%E6%A2%A6%E4%BA%BA%E7%89%A9%E5%85%B3%E7%B3%BB/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">红楼梦人物关系</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-09-25">09 / 25</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/07/25/20250725-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250725 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-07-25">07 / 25</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2025/07/18/chuck-based-%E5%88%86%E5%B8%83%E5%BC%8F%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%E8%B0%83%E5%BA%A6/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Chuck Based 分布式定时任务调度</span>
+            </span>
+            <time class="archive-date" datetime="2025-07-18">07 / 18</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/07/09/20250709-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250709 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-07-09">07 / 09</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/07/07/20250707-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250707 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-07-07">07 / 07</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/07/01/20250701-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250701 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-07-01">07 / 01</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/06/30/20250630-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250630 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-06-30">06 / 30</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/06/25/20250625-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250625 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-06-25">06 / 25</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/06/24/20250624-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250624 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-06-24">06 / 24</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/06/19/20250619-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250619 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-06-19">06 / 19</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/06/18/20250618-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250618 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-06-18">06 / 18</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/06/17/20250617-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250617 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-06-17">06 / 17</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/06/16/20250616-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250616 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-06-16">06 / 16</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/06/15/20250615-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250615 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-06-15">06 / 15</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/06/13/20250613-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250613 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-06-13">06 / 13</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="note">
+          <a href="/note/2025/06/12/20250612-english-learning-journal/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">20250612 English Learning Journal</span>
+              <span class="archive-tag-inline is-note">随笔</span>
+            </span>
+            <time class="archive-date" datetime="2025-06-12">06 / 12</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2025/05/30/%E5%AE%B9%E5%99%A8%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90-%E5%8D%95%E4%B8%BB%E6%9C%BA%E5%AE%B9%E5%99%A8%E7%BD%91%E7%BB%9C/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">容器网络原理分析-单主机容器网络</span>
+                <span class="archive-tag-inline">#容器</span>
+            </span>
+            <time class="archive-date" datetime="2025-05-30">05 / 30</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2025/01/01/paxos%E6%8E%A8%E5%AF%BC%E8%BF%87%E7%A8%8B/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Paxos推导过程</span>
+                <span class="archive-tag-inline">#分布式</span>
+            </span>
+            <time class="archive-date" datetime="2025-01-01">01 / 01</time>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="archive-year-group" id="year-2024" data-year-group data-year="2024">
+      <div class="archive-year-col">
+        <span class="archive-year">2024</span>
+      </div>
+      <ul class="archive-list">
+        <li class="archive-row" data-section="post">
+          <a href="/post/2024/07/25/%E4%B8%A4%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4%E5%92%8C%E4%B8%89%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">两阶段提交和三阶段提交</span>
+                <span class="archive-tag-inline">#分布式事务</span>
+            </span>
+            <time class="archive-date" datetime="2024-07-25">07 / 25</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2024/05/21/%E5%85%B3%E4%BA%8E%E9%94%81%E7%9A%84%E6%80%9D%E8%80%83%E5%92%8C%E6%80%BB%E7%BB%93%E4%BA%8C/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">关于锁的思考和总结(二)</span>
+                <span class="archive-tag-inline">#Lock</span>
+            </span>
+            <time class="archive-date" datetime="2024-05-21">05 / 21</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2024/05/15/%E5%85%B3%E4%BA%8E%E9%94%81%E7%9A%84%E6%80%9D%E8%80%83%E5%92%8C%E6%80%BB%E7%BB%93%E4%B8%80/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">关于锁的思考和总结(一)</span>
+                <span class="archive-tag-inline">#Lock</span>
+            </span>
+            <time class="archive-date" datetime="2024-05-15">05 / 15</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2024/02/23/go-ppfof%E5%B7%A5%E5%85%B7%E4%BD%BF%E7%94%A8/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go ppfof工具使用</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2024-02-23">02 / 23</time>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="archive-year-group" id="year-2023" data-year-group data-year="2023">
+      <div class="archive-year-col">
+        <span class="archive-year">2023</span>
+      </div>
+      <ul class="archive-list">
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/12/05/b-%E6%A0%91/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">B+树</span>
+                <span class="archive-tag-inline">#Algorithm</span>
+            </span>
+            <time class="archive-date" datetime="2023-12-05">12 / 05</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/10/13/log-structured-merge-tree/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Log Structured Merge Tree</span>
+                <span class="archive-tag-inline">#Algorithm</span>
+            </span>
+            <time class="archive-date" datetime="2023-10-13">10 / 13</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/10/01/skip-lists-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Skip Lists 阅读笔记</span>
+                <span class="archive-tag-inline">#Algorithm</span>
+            </span>
+            <time class="archive-date" datetime="2023-10-01">10 / 01</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/08/09/dblog-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">DBLog 阅读笔记</span>
+                <span class="archive-tag-inline">#Algorithm</span>
+            </span>
+            <time class="archive-date" datetime="2023-08-09">08 / 09</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/06/26/java%E8%BF%9B%E7%A8%8B%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Java进程分析工具</span>
+                <span class="archive-tag-inline">#Java</span>
+            </span>
+            <time class="archive-date" datetime="2023-06-26">06 / 26</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/05/16/the-dataflow-model-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">The Dataflow Model 阅读笔记</span>
+                <span class="archive-tag-inline">#Algorithm</span>
+            </span>
+            <time class="archive-date" datetime="2023-05-16">05 / 16</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/05/12/%E5%A0%86%E5%92%8C%E5%A0%86%E6%8E%92%E5%BA%8F/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">堆和堆排序</span>
+                <span class="archive-tag-inline">#Algorithm</span>
+            </span>
+            <time class="archive-date" datetime="2023-05-12">05 / 12</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/05/08/chandy-lamport-%E7%AE%97%E6%B3%95%E7%AC%94%E8%AE%B0/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Chandy-Lamport 算法笔记</span>
+                <span class="archive-tag-inline">#Algorithm</span>
+            </span>
+            <time class="archive-date" datetime="2023-05-08">05 / 08</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/04/28/go%E8%AF%AD%E8%A8%80%E7%94%9F%E4%BA%A7%E8%80%85%E6%B6%88%E8%B4%B9%E8%80%85%E6%A8%A1%E5%9E%8B/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言生产者消费者模型</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2023-04-28">04 / 28</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/04/28/go%E8%AF%AD%E8%A8%80%E5%AE%9E%E7%8E%B0-bitmap/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言实现 bitmap</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2023-04-28">04 / 28</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/04/27/go%E8%AF%AD%E8%A8%80%E5%AE%9E%E7%8E%B0-lru/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言实现 LRU</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2023-04-27">04 / 27</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/03/28/flink%E5%86%85%E5%AD%98%E6%A8%A1%E5%9E%8B/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Flink内存模型</span>
+                <span class="archive-tag-inline">#Flink</span>
+            </span>
+            <time class="archive-date" datetime="2023-03-28">03 / 28</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/03/24/flink%E7%B1%BB%E5%8A%A0%E8%BD%BD%E6%9C%BA%E5%88%B6/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Flink类加载机制</span>
+                <span class="archive-tag-inline">#Flink</span>
+            </span>
+            <time class="archive-date" datetime="2023-03-24">03 / 24</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/03/24/java%E5%8F%8C%E4%BA%B2%E5%A7%94%E6%B4%BE/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Java双亲委派</span>
+                <span class="archive-tag-inline">#Java</span>
+            </span>
+            <time class="archive-date" datetime="2023-03-24">03 / 24</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/03/24/go%E8%AF%AD%E8%A8%80%E5%8D%95%E4%BE%8B%E6%A8%A1%E5%BC%8F/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言单例模式</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2023-03-24">03 / 24</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/03/23/flink%E5%8F%8D%E5%8E%8B/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Flink反压</span>
+                <span class="archive-tag-inline">#Flink</span>
+            </span>
+            <time class="archive-date" datetime="2023-03-23">03 / 23</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2023/03/22/arthas%E7%81%AB%E7%84%B0%E5%9B%BE%E4%BD%BF%E7%94%A8/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Arthas火焰图使用</span>
+                <span class="archive-tag-inline">#arthas</span>
+            </span>
+            <time class="archive-date" datetime="2023-03-22">03 / 22</time>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="archive-year-group" id="year-2022" data-year-group data-year="2022">
+      <div class="archive-year-col">
+        <span class="archive-year">2022</span>
+      </div>
+      <ul class="archive-list">
+        <li class="archive-row" data-section="post">
+          <a href="/post/2022/03/13/flink-append%E6%B5%81retract%E6%B5%81upsert%E6%B5%81/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Flink Append流、Retract流、Upsert流</span>
+                <span class="archive-tag-inline">#Flink</span>
+            </span>
+            <time class="archive-date" datetime="2022-03-13">03 / 13</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2022/03/04/flink-checkpoint%E6%9C%BA%E5%88%B6/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Flink Checkpoint机制</span>
+                <span class="archive-tag-inline">#Flink</span>
+            </span>
+            <time class="archive-date" datetime="2022-03-04">03 / 04</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2022/02/25/flink%E6%97%B6%E9%97%B4%E8%AF%AD%E4%B9%89/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Flink时间语义</span>
+                <span class="archive-tag-inline">#Flink</span>
+            </span>
+            <time class="archive-date" datetime="2022-02-25">02 / 25</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2022/02/23/flink%E5%9F%BA%E6%9C%AC%E6%9E%B6%E6%9E%84/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Flink基本架构</span>
+                <span class="archive-tag-inline">#Flink</span>
+            </span>
+            <time class="archive-date" datetime="2022-02-23">02 / 23</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2022/02/22/flink-wordcount/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Flink WordCount</span>
+                <span class="archive-tag-inline">#Flink</span>
+            </span>
+            <time class="archive-date" datetime="2022-02-22">02 / 22</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2022/02/19/go%E8%AF%AD%E8%A8%80cobra/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言cobra</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2022-02-19">02 / 19</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2022/01/11/protobuf%E6%95%B0%E6%8D%AE%E5%8D%8F%E8%AE%AE/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">ProtoBuf数据协议</span>
+                <span class="archive-tag-inline">#Algorithm</span>
+            </span>
+            <time class="archive-date" datetime="2022-01-11">01 / 11</time>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="archive-year-group" id="year-2021" data-year-group data-year="2021">
+      <div class="archive-year-col">
+        <span class="archive-year">2021</span>
+      </div>
+      <ul class="archive-list">
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/08/25/log4j2%E6%8C%89%E7%85%A7%E6%97%B6%E9%97%B4%E5%92%8C%E6%97%A5%E5%BF%97%E5%A4%A7%E5%B0%8F%E6%BB%9A%E5%8A%A8/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Log4j2按照时间和日志大小滚动</span>
+                <span class="archive-tag-inline">#Log4j</span>
+            </span>
+            <time class="archive-date" datetime="2021-08-25">08 / 25</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/08/09/git-rebase%E7%94%A8%E6%B3%95.md/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Git-rebase用法.md</span>
+                <span class="archive-tag-inline">#Git</span>
+            </span>
+            <time class="archive-date" datetime="2021-08-09">08 / 09</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/07/08/git%E5%B7%A5%E7%A8%8B%E6%8B%86%E5%88%86/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Git工程拆分</span>
+                <span class="archive-tag-inline">#Git</span>
+            </span>
+            <time class="archive-date" datetime="2021-07-08">07 / 08</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/06/29/kubernates%E4%B8%AD%E7%9A%84pod/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Kubernates中的pod</span>
+                <span class="archive-tag-inline">#Kubernates</span>
+            </span>
+            <time class="archive-date" datetime="2021-06-29">06 / 29</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/06/23/docker%E6%9E%84%E5%BB%BAgo%E5%B7%A5%E7%A8%8B%E9%95%9C%E5%83%8F/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Docker构建Go工程镜像</span>
+                <span class="archive-tag-inline">#Docker</span>
+            </span>
+            <time class="archive-date" datetime="2021-06-23">06 / 23</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/06/21/docker%E5%85%A5%E9%97%A8/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Docker入门</span>
+                <span class="archive-tag-inline">#Docker</span>
+            </span>
+            <time class="archive-date" datetime="2021-06-21">06 / 21</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/06/21/kubernates%E7%BB%84%E4%BB%B6/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Kubernates组件</span>
+                <span class="archive-tag-inline">#Kubernates</span>
+            </span>
+            <time class="archive-date" datetime="2021-06-21">06 / 21</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/06/19/go%E8%AF%AD%E8%A8%80%E5%AE%9E%E7%8E%B0httpserver/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言实现httpServer</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2021-06-19">06 / 19</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/06/17/go%E8%AF%AD%E8%A8%80%E5%8F%8D%E5%B0%84/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言反射</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2021-06-17">06 / 17</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/06/15/go%E8%AF%AD%E8%A8%80deferpanicrecover/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言defer、panic、recover</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2021-06-15">06 / 15</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/06/10/go%E8%AF%AD%E8%A8%80%E5%8C%85%E7%AE%A1%E7%90%86/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言包管理</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2021-06-10">06 / 10</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/06/09/go%E8%AF%AD%E8%A8%80channel/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言channel</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2021-06-09">06 / 09</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/06/05/go%E8%AF%AD%E8%A8%80%E6%8E%A5%E5%8F%A3/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言接口</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2021-06-05">06 / 05</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/06/05/go%E8%AF%AD%E8%A8%80%E6%8C%87%E9%92%88/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言指针</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2021-06-05">06 / 05</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/06/03/go%E8%AF%AD%E8%A8%80goroutine/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言goroutine</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2021-06-03">06 / 03</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/06/01/go%E8%AF%AD%E8%A8%80%E5%9F%BA%E6%9C%AC%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言基本数据结构</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2021-06-01">06 / 01</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2021/05/31/go%E8%AF%AD%E8%A8%80%E5%8F%98%E9%87%8F/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Go语言变量</span>
+                <span class="archive-tag-inline">#Go</span>
+            </span>
+            <time class="archive-date" datetime="2021-05-31">05 / 31</time>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="archive-year-group" id="year-2020" data-year-group data-year="2020">
+      <div class="archive-year-col">
+        <span class="archive-year">2020</span>
+      </div>
+      <ul class="archive-list">
+        <li class="archive-row" data-section="post">
+          <a href="/post/2020/10/21/mysql%E6%89%A7%E8%A1%8C%E8%AE%A1%E5%88%92/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">MySQL执行计划</span>
+                <span class="archive-tag-inline">#MySQL</span>
+            </span>
+            <time class="archive-date" datetime="2020-10-21">10 / 21</time>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="archive-year-group" id="year-2019" data-year-group data-year="2019">
+      <div class="archive-year-col">
+        <span class="archive-year">2019</span>
+      </div>
+      <ul class="archive-list">
+        <li class="archive-row" data-section="post">
+          <a href="/post/2019/12/14/centos%E6%90%AD%E5%BB%BA%E5%85%AC%E5%85%B1yum%E6%BA%90/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Centos搭建公共yum源</span>
+                <span class="archive-tag-inline">#Linux</span>
+            </span>
+            <time class="archive-date" datetime="2019-12-14">12 / 14</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2019/09/04/%E9%80%86%E6%B3%A2%E5%85%B0%E8%A1%A8%E8%BE%BE%E5%BC%8F%E7%AE%97%E6%B3%95/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">逆波兰表达式算法</span>
+                <span class="archive-tag-inline">#Algorithm</span>
+            </span>
+            <time class="archive-date" datetime="2019-09-04">09 / 04</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2019/07/27/spark%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-rdd%E5%9F%BA%E7%A1%80%E7%AE%97%E5%AD%90/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">spark学习笔记-RDD基础算子</span>
+                <span class="archive-tag-inline">#Spark</span>
+            </span>
+            <time class="archive-date" datetime="2019-07-27">07 / 27</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2019/07/11/springboot-hbase/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">SpringBoot HBase</span>
+                <span class="archive-tag-inline">#SpringBoot</span>
+            </span>
+            <time class="archive-date" datetime="2019-07-11">07 / 11</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2019/07/11/%E5%B7%A5%E5%8E%82%E6%A8%A1%E5%BC%8F/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">工厂模式</span>
+                <span class="archive-tag-inline">#DesignPatterns</span>
+            </span>
+            <time class="archive-date" datetime="2019-07-11">07 / 11</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2019/06/16/git%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">Git学习笔记</span>
+                <span class="archive-tag-inline">#Git</span>
+            </span>
+            <time class="archive-date" datetime="2019-06-16">06 / 16</time>
+          </a>
+        </li>
+        <li class="archive-row" data-section="post">
+          <a href="/post/2019/06/16/springboot%E4%B8%AD%E4%BD%BF%E7%94%A8aop/" class="archive-link">
+            <span class="archive-link-main">
+              <span class="archive-title">SpringBoot中使用AOP</span>
+                <span class="archive-tag-inline">#Java</span>
+            </span>
+            <time class="archive-date" datetime="2019-06-16">06 / 16</time>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+  <section class="heatmap-section" id="blog-heatmap" aria-label="写作足迹热力图">
+  <div class="heatmap-label-col">
+    <h2 class="heatmap-title">写作足迹</h2>
+    <div class="heatmap-sub">5 年 · 82 篇</div>
+  </div>
+  <div class="heatmap-main">
+    <div class="heatmap-scroll">
+      <table class="heatmap-table">
+        <thead>
+          <tr id="month-header"><th></th></tr>
+        </thead>
+        <tbody id="heatmap-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
 
+<script type="application/json" id="heatmap-data">[{"date":"2026-11-11","title":"关于写作"},{"date":"2026-10-21","title":"理论解释问题模板"},{"date":"2026-10-21","title":"剩余价值理论解释贫富差距问题"},{"date":"2026-01-05","title":"Flink源码-RPC体系"},{"date":"2025-12-26","title":"Flink源码-Jobmanager作业提交与调度"},{"date":"2025-12-25","title":"Flink源码-CompletableFuture异步编程"},{"date":"2025-12-24","title":"龟龟投资策略"},{"date":"2025-12-04","title":"Flink源码-Flink Client"},{"date":"2025-12-04","title":"Flink源码学习指南"},{"date":"2025-11-05","title":"Hash bucket"},{"date":"2025-10-23","title":"TCP/UDP网络协议实践"},{"date":"2025-09-25","title":"红楼梦人物关系"},{"date":"2025-07-25","title":"20250725 English Learning Journal"},{"date":"2025-07-18","title":"Chuck Based 分布式定时任务调度"},{"date":"2025-07-09","title":"20250709 English Learning Journal"},{"date":"2025-07-07","title":"20250707 English Learning Journal"},{"date":"2025-07-01","title":"20250701 English Learning Journal"},{"date":"2025-06-30","title":"20250630 English Learning Journal"},{"date":"2025-06-25","title":"20250625 English Learning Journal"},{"date":"2025-06-24","title":"20250624 English Learning Journal"},{"date":"2025-06-19","title":"20250619 English Learning Journal"},{"date":"2025-06-18","title":"20250618 English Learning Journal"},{"date":"2025-06-17","title":"20250617 English Learning Journal"},{"date":"2025-06-16","title":"20250616 English Learning Journal"},{"date":"2025-06-15","title":"20250615 English Learning Journal"},{"date":"2025-06-13","title":"20250613 English Learning Journal"},{"date":"2025-06-12","title":"20250612 English Learning Journal"},{"date":"2025-05-30","title":"容器网络原理分析-单主机容器网络"},{"date":"2025-01-01","title":"Paxos推导过程"},{"date":"2024-07-25","title":"两阶段提交和三阶段提交"},{"date":"2024-05-21","title":"关于锁的思考和总结(二)"},{"date":"2024-05-15","title":"关于锁的思考和总结(一)"},{"date":"2024-02-23","title":"Go ppfof工具使用"},{"date":"2023-12-05","title":"B+树"},{"date":"2023-10-13","title":"Log Structured Merge Tree"},{"date":"2023-10-01","title":"Skip Lists 阅读笔记"},{"date":"2023-08-09","title":"DBLog 阅读笔记"},{"date":"2023-06-26","title":"Java进程分析工具"},{"date":"2023-05-16","title":"The Dataflow Model 阅读笔记"},{"date":"2023-05-12","title":"堆和堆排序"},{"date":"2023-05-08","title":"Chandy-Lamport 算法笔记"},{"date":"2023-04-28","title":"Go语言生产者消费者模型"},{"date":"2023-04-28","title":"Go语言实现 bitmap"},{"date":"2023-04-27","title":"Go语言实现 LRU"},{"date":"2023-03-28","title":"Flink内存模型"},{"date":"2023-03-24","title":"Flink类加载机制"},{"date":"2023-03-24","title":"Java双亲委派"},{"date":"2023-03-24","title":"Go语言单例模式"},{"date":"2023-03-23","title":"Flink反压"},{"date":"2023-03-22","title":"Arthas火焰图使用"},{"date":"2022-03-13","title":"Flink Append流、Retract流、Upsert流"},{"date":"2022-03-04","title":"Flink Checkpoint机制"},{"date":"2022-02-25","title":"Flink时间语义"},{"date":"2022-02-23","title":"Flink基本架构"},{"date":"2022-02-22","title":"Flink WordCount"},{"date":"2022-02-19","title":"Go语言cobra"},{"date":"2022-01-11","title":"ProtoBuf数据协议"},{"date":"2021-08-25","title":"Log4j2按照时间和日志大小滚动"},{"date":"2021-08-09","title":"Git-rebase用法.md"},{"date":"2021-07-08","title":"Git工程拆分"},{"date":"2021-06-29","title":"Kubernates中的pod"},{"date":"2021-06-23","title":"Docker构建Go工程镜像"},{"date":"2021-06-21","title":"Docker入门"},{"date":"2021-06-21","title":"Kubernates组件"},{"date":"2021-06-19","title":"Go语言实现httpServer"},{"date":"2021-06-17","title":"Go语言反射"},{"date":"2021-06-15","title":"Go语言defer、panic、recover"},{"date":"2021-06-10","title":"Go语言包管理"},{"date":"2021-06-09","title":"Go语言channel"},{"date":"2021-06-05","title":"Go语言接口"},{"date":"2021-06-05","title":"Go语言指针"},{"date":"2021-06-03","title":"Go语言goroutine"},{"date":"2021-06-01","title":"Go语言基本数据结构"},{"date":"2021-05-31","title":"Go语言变量"},{"date":"2020-10-21","title":"MySQL执行计划"},{"date":"2019-12-14","title":"Centos搭建公共yum源"},{"date":"2019-09-04","title":"逆波兰表达式算法"},{"date":"2019-07-27","title":"spark学习笔记-RDD基础算子"},{"date":"2019-07-11","title":"SpringBoot HBase"},{"date":"2019-07-11","title":"工厂模式"},{"date":"2019-06-16","title":"Git学习笔记"},{"date":"2019-06-16","title":"SpringBoot中使用AOP"}]</script>
 
+</main>
 
-  <footer>
-  
+<footer class="site-footer">
+      <div class="site-footer-inner">
+        <span class="footer-copy">© 2017 – 2026 <a href="/">大道至简</a></span>
+        <span class="footer-links"><a href="/post/">文章</a><span>·</span><a href="/note/">随笔</a><span>·</span><a href="/tags/">标签</a><span>·</span><a href="/about/">关于</a><span>·</span><a href="/index.xml">RSS</a><span>·</span><a href="https://github.com/qiref" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+      </div>
+    </footer>
 
-  <script src="/js/main.js" defer></script>
-  
-  
-  <hr/>
-  © powered by <a href="https://gohugo.io/">Hugo</a> &amp; <a href="https://github.com/qiref/hugo-zen">Hugo Zen</a>  2017 &ndash; 2026 | <a href="https://github.com/qiref">Github</a>
-  
-  </footer>
+    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式"}</script>
+    <script src="/js/hugo-zen.js" defer></script>
+    
   </body>
 </html>
 

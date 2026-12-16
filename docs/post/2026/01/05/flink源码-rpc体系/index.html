@@ -1,14 +1,21 @@
 <!DOCTYPE html>
-<html lang="cn-zh">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Flink源码-RPC体系 | 大道至简</title>
-    <link rel="stylesheet" href="/css/style.css" />
-    <link rel="stylesheet" href="/css/fonts.css" />
-    <link rel="stylesheet" href="/css/custom.css" />
-    <link rel="stylesheet" href="/css/hugo-zen.css" />
-    <link rel="stylesheet" href="/css/heatmap.css" />
+    <title>Flink源码-RPC体系 · 大道至简</title>
+    <meta name="description" content="本文档详细梳理 Flink 中的 RPC（远程过程调用）体系架构，包括 RPC 系统的初始化流程、核心类关系以及各组件之间的通信模式。 1. 整体架构概览 Flink 的 RPC 体系基于">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('hugo-zen-mode');
+          var mode = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-mode', mode);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/hugo-zen.css">
     
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-PGMJFXZJRT"></script>
     <script>
@@ -19,179 +26,126 @@
     </script>
     
   </head>
-
-  <body>
-    <nav>
-    <ul class="menu">
-      
-      <li><a href="/">Home</a></li>
-      
-      <li><a href="/post/">Posts</a></li>
-      
-      <li><a href="/tags/">Tags</a></li>
-      
-      <li><a href="/about/">About</a></li>
-      
-      <li><a href="/note/">Note</a></li>
-      
-      <li><a href="/index.xml">Subscribe</a></li>
-      
-      
-      <li class="search-container">
-        <button type="button" id="search-trigger" class="search-trigger" aria-label="搜索文章 (⌘K)" title="搜索 (⌘K)">
-          <svg class="search-trigger-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-            <path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path>
-          </svg>
-          <span class="search-trigger-kbd">⌘K</span>
-        </button>
-      </li>
-      
-    </ul>
-    <hr/>
-    </nav>
-
-    
-    <div id="search-modal" class="search-modal" aria-hidden="true" data-search-index="/index.json">
+  <body class="is-single">
+    <div id="search-modal" class="search-modal" aria-hidden="true"
+         data-search-index="/index.json"
+         data-url-home="/"
+         data-url-post="/post/"
+         data-url-note="/note/"
+         data-url-tags="/tags/"
+         data-url-about="/about/">
       <div class="search-backdrop" id="search-backdrop"></div>
-      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索与快捷跳转">
         <div class="search-header">
           <svg class="search-input-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
             <path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path>
           </svg>
-          <input type="text" id="search-input" placeholder="搜索文章标题或内容..." autocomplete="off" spellcheck="false">
+          <input type="text" id="search-input" placeholder="搜索文章标题、标签或正文..." autocomplete="off" spellcheck="false">
           <button type="button" id="search-clear" class="search-clear" aria-label="清空输入" hidden>&times;</button>
           <kbd class="search-esc" id="search-esc-btn" title="关闭 (ESC)">ESC</kbd>
         </div>
         <div id="search-results" class="search-body"></div>
         <div class="search-footer">
           <div class="search-hints">
-            <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
-            <span><kbd>↵</kbd> 打开</span>
-            <span><kbd>ESC</kbd> 关闭</span>
+            <span>↑↓ 选择</span>
+            <span>·</span>
+            <span>↵ 打开</span>
+            <span>·</span>
+            <span>ESC 关闭</span>
           </div>
           <div id="search-count" class="search-count"></div>
         </div>
       </div>
     </div>
-    
 
-<div class="article-meta">
-  <h1 class="article-title">Flink源码-RPC体系</h1>
-  <div class="article-info">
-    <time class="article-date" datetime="2026-01-05">2026/01/05</time><span class="meta-sep">·</span>
-    <div class="article-tags">
-      <a class="article-tag" href="/tags/flink">Flink</a>
+<div class="mobile-sticky-bar" id="mobile-sticky-bar" aria-hidden="true">
+  <div class="mobile-sticky-inner">
+    <a href="#article-top" class="mobile-sticky-title" title="返回顶部">Flink源码-RPC体系</a>
+    <div class="mobile-sticky-actions">
+      <div class="toc-dropdown-wrap">
+        <button type="button" class="toc-trigger" id="mobile-toc-trigger" aria-expanded="false" aria-controls="mobile-toc-popover">
+          <span class="toc-trigger-label" id="mobile-toc-label">目录</span>
+          <svg class="toc-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M2.5 4.5L6 8l3.5-3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="toc-popover" id="mobile-toc-popover" role="region" aria-label="文章目录">
+          <div class="toc-popover-header">
+            <span>目录</span>
+            <span class="toc-progress-pct" data-progress-pct>0%</span>
+          </div>
+          <div class="toc-popover-body">
+            <nav class="toc-nav" aria-label="文章目录"><ul><li class="toc-item toc-level-2"><a href="#1-%e6%95%b4%e4%bd%93%e6%9e%b6%e6%9e%84%e6%a6%82%e8%a7%88">1. 整体架构概览</a></li><li class="toc-item toc-level-2"><a href="#2-%e6%a0%b8%e5%bf%83%e7%b1%bb%e5%92%8c%e6%96%87%e4%bb%b6%e4%bd%8d%e7%bd%ae">2. 核心类和文件位置</a></li><li class="toc-item toc-level-2"><a href="#3-rpc-%e7%b3%bb%e7%bb%9f%e5%8a%a0%e8%bd%bd%e5%92%8c%e5%88%9d%e5%a7%8b%e5%8c%96%e6%b5%81%e7%a8%8b">3. RPC 系统加载和初始化流程</a></li><li class="toc-item toc-level-2"><a href="#4-rpc-%e6%a0%b8%e5%bf%83%e7%b1%bb%e5%9b%be">4. RPC 核心类图</a></li><li class="toc-item toc-level-2"><a href="#5-rpc-%e8%b0%83%e7%94%a8%e6%b5%81%e7%a8%8b%e8%af%a6%e8%a7%a3">5. RPC 调用流程详解</a></li><li class="toc-item toc-level-2"><a href="#6-flink-%e7%bb%84%e4%bb%b6%e9%80%9a%e4%bf%a1%e6%a8%a1%e5%bc%8f">6. Flink 组件通信模式</a></li><li class="toc-item toc-level-2"><a href="#7-%e5%85%b3%e9%94%ae%e8%ae%be%e8%ae%a1%e6%a8%a1%e5%bc%8f">7. 关键设计模式</a></li><li class="toc-item toc-level-2"><a href="#8-%e8%b0%83%e8%af%95%e6%8c%87%e5%8d%97">8. 调试指南</a></li><li class="toc-item toc-level-2"><a href="#9-%e9%85%8d%e7%bd%ae%e5%8f%82%e6%95%b0">9. 配置参数</a></li><li class="toc-item toc-level-2"><a href="#10-%e6%80%bb%e7%bb%93">10. 总结</a></li></ul></nav>
+          </div>
+        </div>
+      </div>
     </div>
+    <div class="reading-progress-bar" data-progress-bar aria-hidden="true"></div>
   </div>
 </div>
 
+<div class="article-shell" id="article-top">
+  <div class="page-topbar article-topbar">
+    <a class="page-back-link" href="/" aria-label="返回首页" title="返回首页"><svg class="back-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg>
+</a>
+    <div class="page-tools">
+  <button type="button" class="page-tool-btn page-search-btn" data-search-trigger aria-label="站内搜索 (⌘K)" title="搜索与跳转 (⌘K)">
+    <svg class="page-search-icon" width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7.5"/>
+      <path d="M20.5 20.5 16.4 16.4"/>
+    </svg>
+    <span class="page-search-kbd" aria-hidden="true">
+      <svg class="kbd-shortcut-svg" width="26" height="14" viewBox="0 0 38 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.5 5V15a2.5 2.5 0 1 0 2.5-2.5H5a2.5 2.5 0 1 0 2.5 2.5V5a2.5 2.5 0 1 0-2.5 2.5h10a2.5 2.5 0 1 0-2.5-2.5Z"/>
+        <path d="M24.5 2.5V17.5M34.5 2.5L24.5 11.2M27.7 8.4L35 17.5"/>
+      </svg>
+    </span>
+  </button>
+  <button type="button" class="page-tool-btn page-theme-btn" data-theme-toggle aria-label="切换浅色/深色模式" title="切换浅色/深色模式">
+    <svg class="icon-sun" width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</div>
 
-<aside class="toc-sidebar" id="toc-sidebar" aria-label="文章目录">
-  <div class="toc-lines" id="toc-lines" aria-hidden="true"></div>
-  <div class="toc-card" id="toc-card">
-    <nav id="TableOfContents">
-  <ul>
-    <li><a href="#1-整体架构概览">1. 整体架构概览</a></li>
-    <li><a href="#2-核心类和文件位置">2. 核心类和文件位置</a>
-      <ul>
-        <li><a href="#21-rpc-核心接口flink-rpc-core">2.1 RPC 核心接口（flink-rpc-core）</a></li>
-        <li><a href="#22-pekko-实现类flink-rpc-akka">2.2 Pekko 实现类（flink-rpc-akka）</a></li>
-        <li><a href="#23-rpc-消息类flink-rpc-core">2.3 RPC 消息类（flink-rpc-core）</a></li>
-        <li><a href="#24-各组件的-gateway-接口flink-runtime">2.4 各组件的 Gateway 接口（flink-runtime）</a></li>
-      </ul>
-    </li>
-    <li><a href="#3-rpc-系统加载和初始化流程">3. RPC 系统加载和初始化流程</a>
-      <ul>
-        <li><a href="#31-rpc-系统加载">3.1 RPC 系统加载</a></li>
-        <li><a href="#32-rpcservice-创建">3.2 RpcService 创建</a></li>
-        <li><a href="#33-rpcendpoint-启动流程">3.3 RpcEndpoint 启动流程</a></li>
-      </ul>
-    </li>
-    <li><a href="#4-rpc-核心类图">4. RPC 核心类图</a>
-      <ul>
-        <li><a href="#41-rpc-核心接口继承关系">4.1 RPC 核心接口继承关系</a></li>
-        <li><a href="#42-rpcendpoint-继承关系">4.2 RpcEndpoint 继承关系</a></li>
-        <li><a href="#43-rpcservice-实现关系">4.3 RpcService 实现关系</a></li>
-        <li><a href="#44-rpc-消息类继承关系">4.4 RPC 消息类继承关系</a></li>
-        <li><a href="#45-actor-类继承关系">4.5 Actor 类继承关系</a></li>
-      </ul>
-    </li>
-    <li><a href="#5-rpc-调用流程详解">5. RPC 调用流程详解</a>
-      <ul>
-        <li><a href="#51-核心接口职责说明">5.1 核心接口职责说明</a></li>
-        <li><a href="#52-本地调用流程">5.2 本地调用流程</a></li>
-        <li><a href="#53-远程调用流程">5.3 远程调用流程</a></li>
-        <li><a href="#54-消息处理状态机">5.4 消息处理状态机</a></li>
-      </ul>
-    </li>
-    <li><a href="#6-flink-组件通信模式">6. Flink 组件通信模式</a>
-      <ul>
-        <li><a href="#61-组件通信架构图">6.1 组件通信架构图</a></li>
-        <li><a href="#62-各组件-rpc-通信详解">6.2 各组件 RPC 通信详解</a>
-          <ul>
-            <li><a href="#621-dispatcher作业分发器">6.2.1 Dispatcher（作业分发器）</a></li>
-            <li><a href="#622-jobmaster作业主节点">6.2.2 JobMaster（作业主节点）</a></li>
-            <li><a href="#623-resourcemanager资源管理器">6.2.3 ResourceManager（资源管理器）</a></li>
-            <li><a href="#624-taskexecutor任务执行器">6.2.4 TaskExecutor（任务执行器）</a></li>
-          </ul>
-        </li>
-        <li><a href="#63-典型通信场景">6.3 典型通信场景</a>
-          <ul>
-            <li><a href="#场景一作业提交流程">场景一：作业提交流程</a></li>
-            <li><a href="#场景二心跳机制">场景二：心跳机制</a></li>
-            <li><a href="#场景三checkpoint-流程">场景三：Checkpoint 流程</a></li>
-          </ul>
-        </li>
-        <li><a href="#64-服务发现机制">6.4 服务发现机制</a>
-          <ul>
-            <li><a href="#核心组件">核心组件</a></li>
-            <li><a href="#工作流程">工作流程</a></li>
-            <li><a href="#实现方式">实现方式</a></li>
-            <li><a href="#典型使用示例">典型使用示例</a></li>
-            <li><a href="#服务发现与-rpc-的关系">服务发现与 RPC 的关系</a></li>
-          </ul>
-        </li>
-        <li><a href="#65-fencing-token-机制">6.5 Fencing Token 机制</a>
-          <ul>
-            <li><a href="#641-问题背景">6.4.1 问题背景</a></li>
-            <li><a href="#642-工作原理">6.4.2 工作原理</a></li>
-            <li><a href="#643-实现方式">6.4.3 实现方式</a></li>
-            <li><a href="#644-典型应用">6.4.4 典型应用</a></li>
-            <li><a href="#645-消息验证过程">6.4.5 消息验证过程</a></li>
-            <li><a href="#646-为什么同进程组件也需要心跳">6.4.6 为什么同进程组件也需要心跳？</a></li>
-            <li><a href="#647-总结">6.4.7 总结</a></li>
-          </ul>
-        </li>
-      </ul>
-    </li>
-    <li><a href="#7-关键设计模式">7. 关键设计模式</a>
-      <ul>
-        <li><a href="#71-actor-模型">7.1 Actor 模型</a></li>
-        <li><a href="#72-动态代理模式">7.2 动态代理模式</a></li>
-        <li><a href="#73-监管策略">7.3 监管策略</a></li>
-      </ul>
-    </li>
-    <li><a href="#8-调试指南">8. 调试指南</a>
-      <ul>
-        <li><a href="#81-关键断点位置">8.1 关键断点位置</a></li>
-        <li><a href="#82-关键日志">8.2 关键日志</a></li>
-        <li><a href="#83-常见问题排查">8.3 常见问题排查</a></li>
-      </ul>
-    </li>
-    <li><a href="#9-配置参数">9. 配置参数</a>
-      <ul>
-        <li><a href="#91-rpc-相关配置">9.1 RPC 相关配置</a></li>
-      </ul>
-    </li>
-    <li><a href="#10-总结">10. 总结</a></li>
-  </ul>
-</nav>
   </div>
-</aside>
+  <aside class="toc-sidebar" id="toc-sidebar" aria-label="文章导航">
+    <div class="toc-sidebar-inner">
+      <div class="sidebar-sticky-head" id="sidebar-sticky-head">
+        <a href="#article-top" class="sidebar-article-title" title="返回顶部">Flink源码-RPC体系</a>
+        <div class="sidebar-progress-row" aria-label="阅读进度">
+          <div class="sidebar-progress-track" aria-hidden="true">
+            <div class="sidebar-progress-fill" data-progress-bar></div>
+          </div>
+          <span class="sidebar-pct" data-progress-pct>0%</span>
+        </div>
+      </div>
 
+      <div class="sidebar-toc-stage" id="sidebar-toc-stage">
+        <div class="toc-piano" id="sidebar-toc-piano" aria-hidden="true">
+          <div class="toc-nav toc-piano-nav"><ul><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#1-%e6%95%b4%e4%bd%93%e6%9e%b6%e6%9e%84%e6%a6%82%e8%a7%88" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#2-%e6%a0%b8%e5%bf%83%e7%b1%bb%e5%92%8c%e6%96%87%e4%bb%b6%e4%bd%8d%e7%bd%ae" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#3-rpc-%e7%b3%bb%e7%bb%9f%e5%8a%a0%e8%bd%bd%e5%92%8c%e5%88%9d%e5%a7%8b%e5%8c%96%e6%b5%81%e7%a8%8b" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#4-rpc-%e6%a0%b8%e5%bf%83%e7%b1%bb%e5%9b%be" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#5-rpc-%e8%b0%83%e7%94%a8%e6%b5%81%e7%a8%8b%e8%af%a6%e8%a7%a3" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#6-flink-%e7%bb%84%e4%bb%b6%e9%80%9a%e4%bf%a1%e6%a8%a1%e5%bc%8f" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#7-%e5%85%b3%e9%94%ae%e8%ae%be%e8%ae%a1%e6%a8%a1%e5%bc%8f" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#8-%e8%b0%83%e8%af%95%e6%8c%87%e5%8d%97" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#9-%e9%85%8d%e7%bd%ae%e5%8f%82%e6%95%b0" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#10-%e6%80%bb%e7%bb%93" tabindex="-1" aria-hidden="true"></a></li></ul></div>
+        </div>
+        <div class="sidebar-toc-nav" id="sidebar-toc-nav">
+          <nav class="toc-nav" aria-label="文章目录"><ul><li class="toc-item toc-level-2"><a href="#1-%e6%95%b4%e4%bd%93%e6%9e%b6%e6%9e%84%e6%a6%82%e8%a7%88">1. 整体架构概览</a></li><li class="toc-item toc-level-2"><a href="#2-%e6%a0%b8%e5%bf%83%e7%b1%bb%e5%92%8c%e6%96%87%e4%bb%b6%e4%bd%8d%e7%bd%ae">2. 核心类和文件位置</a></li><li class="toc-item toc-level-2"><a href="#3-rpc-%e7%b3%bb%e7%bb%9f%e5%8a%a0%e8%bd%bd%e5%92%8c%e5%88%9d%e5%a7%8b%e5%8c%96%e6%b5%81%e7%a8%8b">3. RPC 系统加载和初始化流程</a></li><li class="toc-item toc-level-2"><a href="#4-rpc-%e6%a0%b8%e5%bf%83%e7%b1%bb%e5%9b%be">4. RPC 核心类图</a></li><li class="toc-item toc-level-2"><a href="#5-rpc-%e8%b0%83%e7%94%a8%e6%b5%81%e7%a8%8b%e8%af%a6%e8%a7%a3">5. RPC 调用流程详解</a></li><li class="toc-item toc-level-2"><a href="#6-flink-%e7%bb%84%e4%bb%b6%e9%80%9a%e4%bf%a1%e6%a8%a1%e5%bc%8f">6. Flink 组件通信模式</a></li><li class="toc-item toc-level-2"><a href="#7-%e5%85%b3%e9%94%ae%e8%ae%be%e8%ae%a1%e6%a8%a1%e5%bc%8f">7. 关键设计模式</a></li><li class="toc-item toc-level-2"><a href="#8-%e8%b0%83%e8%af%95%e6%8c%87%e5%8d%97">8. 调试指南</a></li><li class="toc-item toc-level-2"><a href="#9-%e9%85%8d%e7%bd%ae%e5%8f%82%e6%95%b0">9. 配置参数</a></li><li class="toc-item toc-level-2"><a href="#10-%e6%80%bb%e7%bb%93">10. 总结</a></li></ul></nav>
+        </div>
+      </div>
+    </div>
+  </aside>
 
-<main>
-<p>本文档详细梳理 Flink 中的 RPC（远程过程调用）体系架构，包括 RPC 系统的初始化流程、核心类关系以及各组件之间的通信模式。</p>
+  <article class="editorial-article">
+    <header class="article-hero">
+      <h1 class="article-title">Flink源码-RPC体系</h1>
+
+      <div class="article-meta-bar">
+        <time datetime="2026-01-05">2026 年 1 月 5 日</time><span class="meta-sep">·</span>
+        <span>约 19 分钟</span><span class="meta-sep">·</span>
+        <span class="meta-tags">
+          <a class="meta-tag-link" href="/tags/flink">#Flink</a>
+        </span>
+      </div>
+    </header>
+
+    <div class="editorial-content" id="editorial-content">
+      <p>本文档详细梳理 Flink 中的 RPC（远程过程调用）体系架构，包括 RPC 系统的初始化流程、核心类关系以及各组件之间的通信模式。</p>
 <hr>
 <h2 id="1-整体架构概览">1. 整体架构概览</h2>
 <p>Flink 的 RPC 体系基于 <strong>Apache Pekko (原 Akka)</strong> Actor 模型实现，提供了一套完整的分布式通信框架。</p>
@@ -995,26 +949,32 @@ SupervisorActor
 <hr>
 <p><em>本文档基于 Flink 1.19 源码分析编写</em></p>
 
-</main>
+    </div>
+    <section class="article-comments">
+      
+<div id="utterances-container"
+     class="utterances-host"
+     data-repo="qiref/qiref.github.io"
+     data-issue-term="pathname"
+     data-label="Comment"
+     data-theme-light="github-light"
+     data-theme-dark="github-dark">
+</div>
 
-  <footer>
-  
-<script src="https://utteranc.es/client.js"
-        repo="qiref/qiref.github.io"
-        issue-term="pathname"
-        label="Comment"
-        theme="github-light"
-        crossorigin="anonymous"
-        async>
-</script>
+    </section>
+  </article>
+</div>
 
-  <script src="/js/main.js" defer></script>
-  
-  
-  <hr/>
-  © powered by <a href="https://gohugo.io/">Hugo</a> &amp; <a href="https://github.com/qiref/hugo-zen">Hugo Zen</a>  2017 &ndash; 2026 | <a href="https://github.com/qiref">Github</a>
-  
-  </footer>
+<footer class="site-footer">
+      <div class="site-footer-inner">
+        <span class="footer-copy">© 2017 – 2026 <a href="/">大道至简</a></span>
+        <span class="footer-links"><a href="/post/">文章</a><span>·</span><a href="/note/">随笔</a><span>·</span><a href="/tags/">标签</a><span>·</span><a href="/about/">关于</a><span>·</span><a href="/index.xml">RSS</a><span>·</span><a href="https://github.com/qiref" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+      </div>
+    </footer>
+
+    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式"}</script>
+    <script src="/js/hugo-zen.js" defer></script>
+    
   </body>
 </html>
 

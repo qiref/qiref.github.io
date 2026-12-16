@@ -1,14 +1,21 @@
 <!DOCTYPE html>
-<html lang="cn-zh">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>The Dataflow Model 阅读笔记 | 大道至简</title>
-    <link rel="stylesheet" href="/css/style.css" />
-    <link rel="stylesheet" href="/css/fonts.css" />
-    <link rel="stylesheet" href="/css/custom.css" />
-    <link rel="stylesheet" href="/css/hugo-zen.css" />
-    <link rel="stylesheet" href="/css/heatmap.css" />
+    <title>The Dataflow Model 阅读笔记 · 大道至简</title>
+    <meta name="description" content="Dataflow 计算模型 Dataflow 的核心计算模型非常简单，它只有两个概念，一个叫做 ParDo，就是并行处理的意思；另一个叫做 GroupByKey，也就是按照 Key 进行">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('hugo-zen-mode');
+          var mode = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-mode', mode);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/hugo-zen.css">
     
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-PGMJFXZJRT"></script>
     <script>
@@ -19,114 +26,136 @@
     </script>
     
   </head>
-
-  <body>
-    <nav>
-    <ul class="menu">
-      
-      <li><a href="/">Home</a></li>
-      
-      <li><a href="/post/">Posts</a></li>
-      
-      <li><a href="/tags/">Tags</a></li>
-      
-      <li><a href="/about/">About</a></li>
-      
-      <li><a href="/note/">Note</a></li>
-      
-      <li><a href="/index.xml">Subscribe</a></li>
-      
-      
-      <li class="search-container">
-        <button type="button" id="search-trigger" class="search-trigger" aria-label="搜索文章 (⌘K)" title="搜索 (⌘K)">
-          <svg class="search-trigger-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-            <path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path>
-          </svg>
-          <span class="search-trigger-kbd">⌘K</span>
-        </button>
-      </li>
-      
-    </ul>
-    <hr/>
-    </nav>
-
-    
-    <div id="search-modal" class="search-modal" aria-hidden="true" data-search-index="/index.json">
+  <body class="is-single">
+    <div id="search-modal" class="search-modal" aria-hidden="true"
+         data-search-index="/index.json"
+         data-url-home="/"
+         data-url-post="/post/"
+         data-url-note="/note/"
+         data-url-tags="/tags/"
+         data-url-about="/about/">
       <div class="search-backdrop" id="search-backdrop"></div>
-      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索与快捷跳转">
         <div class="search-header">
           <svg class="search-input-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
             <path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path>
           </svg>
-          <input type="text" id="search-input" placeholder="搜索文章标题或内容..." autocomplete="off" spellcheck="false">
+          <input type="text" id="search-input" placeholder="搜索文章标题、标签或正文..." autocomplete="off" spellcheck="false">
           <button type="button" id="search-clear" class="search-clear" aria-label="清空输入" hidden>&times;</button>
           <kbd class="search-esc" id="search-esc-btn" title="关闭 (ESC)">ESC</kbd>
         </div>
         <div id="search-results" class="search-body"></div>
         <div class="search-footer">
           <div class="search-hints">
-            <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
-            <span><kbd>↵</kbd> 打开</span>
-            <span><kbd>ESC</kbd> 关闭</span>
+            <span>↑↓ 选择</span>
+            <span>·</span>
+            <span>↵ 打开</span>
+            <span>·</span>
+            <span>ESC 关闭</span>
           </div>
           <div id="search-count" class="search-count"></div>
         </div>
       </div>
     </div>
-    
 
-<div class="article-meta">
-  <h1 class="article-title">The Dataflow Model 阅读笔记</h1>
-  <div class="article-info">
-    <time class="article-date" datetime="2023-05-16">2023/05/16</time><span class="meta-sep">·</span>
-    <div class="article-tags">
-      <a class="article-tag" href="/tags/algorithm">Algorithm</a>
-      <a class="article-tag" href="/tags/paper">Paper</a>
+<div class="mobile-sticky-bar" id="mobile-sticky-bar" aria-hidden="true">
+  <div class="mobile-sticky-inner">
+    <a href="#article-top" class="mobile-sticky-title" title="返回顶部">The Dataflow Model 阅读笔记</a>
+    <div class="mobile-sticky-actions">
+      <div class="toc-dropdown-wrap">
+        <button type="button" class="toc-trigger" id="mobile-toc-trigger" aria-expanded="false" aria-controls="mobile-toc-popover">
+          <span class="toc-trigger-label" id="mobile-toc-label">目录</span>
+          <svg class="toc-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M2.5 4.5L6 8l3.5-3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="toc-popover" id="mobile-toc-popover" role="region" aria-label="文章目录">
+          <div class="toc-popover-header">
+            <span>目录</span>
+            <span class="toc-progress-pct" data-progress-pct>0%</span>
+          </div>
+          <div class="toc-popover-body">
+            <nav class="toc-nav" aria-label="文章目录"><ul><li class="toc-item toc-level-2"><a href="#dataflow-%e8%ae%a1%e7%ae%97%e6%a8%a1%e5%9e%8b">Dataflow 计算模型</a></li><li class="toc-item toc-level-2"><a href="#%e7%aa%97%e5%8f%a3">窗口</a></li><li class="toc-item toc-level-2"><a href="#%e8%a7%a6%e5%8f%91%e5%99%a8%e5%92%8c%e5%a2%9e%e9%87%8f%e5%a4%84%e7%90%86">触发器和增量处理</a></li><li class="toc-item toc-level-2"><a href="#%e5%8f%82%e8%80%83">参考</a></li></ul></nav>
+          </div>
+        </div>
+      </div>
     </div>
+    <div class="reading-progress-bar" data-progress-bar aria-hidden="true"></div>
   </div>
 </div>
 
+<div class="article-shell" id="article-top">
+  <div class="page-topbar article-topbar">
+    <a class="page-back-link" href="/" aria-label="返回首页" title="返回首页"><svg class="back-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg>
+</a>
+    <div class="page-tools">
+  <button type="button" class="page-tool-btn page-search-btn" data-search-trigger aria-label="站内搜索 (⌘K)" title="搜索与跳转 (⌘K)">
+    <svg class="page-search-icon" width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7.5"/>
+      <path d="M20.5 20.5 16.4 16.4"/>
+    </svg>
+    <span class="page-search-kbd" aria-hidden="true">
+      <svg class="kbd-shortcut-svg" width="26" height="14" viewBox="0 0 38 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.5 5V15a2.5 2.5 0 1 0 2.5-2.5H5a2.5 2.5 0 1 0 2.5 2.5V5a2.5 2.5 0 1 0-2.5 2.5h10a2.5 2.5 0 1 0-2.5-2.5Z"/>
+        <path d="M24.5 2.5V17.5M34.5 2.5L24.5 11.2M27.7 8.4L35 17.5"/>
+      </svg>
+    </span>
+  </button>
+  <button type="button" class="page-tool-btn page-theme-btn" data-theme-toggle aria-label="切换浅色/深色模式" title="切换浅色/深色模式">
+    <svg class="icon-sun" width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</div>
 
-<aside class="toc-sidebar" id="toc-sidebar" aria-label="文章目录">
-  <div class="toc-lines" id="toc-lines" aria-hidden="true"></div>
-  <div class="toc-card" id="toc-card">
-    <nav id="TableOfContents">
-  <ul>
-    <li><a href="#dataflow-计算模型">Dataflow 计算模型</a>
-      <ul>
-        <li><a href="#pardo">ParDo</a></li>
-        <li><a href="#groupbykey">GroupByKey</a></li>
-      </ul>
-    </li>
-    <li><a href="#窗口">窗口</a>
-      <ul>
-        <li><a href="#时间语义">时间语义</a></li>
-        <li><a href="#窗口分类">窗口分类</a></li>
-        <li><a href="#窗口分配与合并">窗口分配与合并</a>
-          <ul>
-            <li><a href="#窗口分配">窗口分配</a></li>
-            <li><a href="#窗口合并">窗口合并</a></li>
-          </ul>
-        </li>
-      </ul>
-    </li>
-    <li><a href="#触发器和增量处理">触发器和增量处理</a></li>
-    <li><a href="#参考">参考</a></li>
-  </ul>
-</nav>
   </div>
-</aside>
+  <aside class="toc-sidebar" id="toc-sidebar" aria-label="文章导航">
+    <div class="toc-sidebar-inner">
+      <div class="sidebar-sticky-head" id="sidebar-sticky-head">
+        <a href="#article-top" class="sidebar-article-title" title="返回顶部">The Dataflow Model 阅读笔记</a>
+        <div class="sidebar-progress-row" aria-label="阅读进度">
+          <div class="sidebar-progress-track" aria-hidden="true">
+            <div class="sidebar-progress-fill" data-progress-bar></div>
+          </div>
+          <span class="sidebar-pct" data-progress-pct>0%</span>
+        </div>
+      </div>
 
+      <div class="sidebar-toc-stage" id="sidebar-toc-stage">
+        <div class="toc-piano" id="sidebar-toc-piano" aria-hidden="true">
+          <div class="toc-nav toc-piano-nav"><ul><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#dataflow-%e8%ae%a1%e7%ae%97%e6%a8%a1%e5%9e%8b" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#%e7%aa%97%e5%8f%a3" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#%e8%a7%a6%e5%8f%91%e5%99%a8%e5%92%8c%e5%a2%9e%e9%87%8f%e5%a4%84%e7%90%86" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#%e5%8f%82%e8%80%83" tabindex="-1" aria-hidden="true"></a></li></ul></div>
+        </div>
+        <div class="sidebar-toc-nav" id="sidebar-toc-nav">
+          <nav class="toc-nav" aria-label="文章目录"><ul><li class="toc-item toc-level-2"><a href="#dataflow-%e8%ae%a1%e7%ae%97%e6%a8%a1%e5%9e%8b">Dataflow 计算模型</a></li><li class="toc-item toc-level-2"><a href="#%e7%aa%97%e5%8f%a3">窗口</a></li><li class="toc-item toc-level-2"><a href="#%e8%a7%a6%e5%8f%91%e5%99%a8%e5%92%8c%e5%a2%9e%e9%87%8f%e5%a4%84%e7%90%86">触发器和增量处理</a></li><li class="toc-item toc-level-2"><a href="#%e5%8f%82%e8%80%83">参考</a></li></ul></nav>
+        </div>
+      </div>
+    </div>
+  </aside>
 
-<main>
-<h2 id="dataflow-计算模型">Dataflow 计算模型</h2>
+  <article class="editorial-article">
+    <header class="article-hero">
+      <h1 class="article-title">The Dataflow Model 阅读笔记</h1>
+
+      <div class="article-meta-bar">
+        <time datetime="2023-05-16">2023 年 5 月 16 日</time><span class="meta-sep">·</span>
+        <span>约 7 分钟</span><span class="meta-sep">·</span>
+        <span class="meta-tags">
+          <a class="meta-tag-link" href="/tags/algorithm">#Algorithm</a>
+          <a class="meta-tag-link" href="/tags/paper">#Paper</a>
+        </span>
+      </div>
+    </header>
+
+    <div class="editorial-content" id="editorial-content">
+      <h2 id="dataflow-计算模型">Dataflow 计算模型</h2>
 <p>Dataflow 的核心计算模型非常简单，它只有两个概念，一个叫做 ParDo，就是并行处理的意思；另一个叫做 GroupByKey，也就是按照 Key 进行分组。</p>
 <h3 id="pardo">ParDo</h3>
 <p>ParDo 用来进行通用的并行化处理。每个输入元素（这个元素本身有可能是一个有限的集合）都会使用一个 UDF 进行处理（在Dataflow中叫做DoFn），输出是0或多个输出元素。这个例子是把键的前缀进行展开，然后把值复制到展开后的键构成新的键值对并输出。</p>
-<p><img src="/assets/img/dataflow-pardo.svg" alt="dataflow-pardo"></p>
+<p><img src="/assets/img/dataflow-pardo.svg" alt="dataflow-pardo" loading="lazy" decoding="async" />
+</p>
 <h3 id="groupbykey">GroupByKey</h3>
 <p>GroupByKey 用来按 Key 把元素重新分组。</p>
-<p><img src="/assets/img/dataflow-group-by-key.svg" alt="dataflow-group-by-key"></p>
+<p><img src="/assets/img/dataflow-group-by-key.svg" alt="dataflow-group-by-key" loading="lazy" decoding="async" />
+</p>
 <p>ParDo 操作因为是对每个输入的元素进行处理，因此很自然地就可以适用于无边界的数据。而 GroupByKey 操作，在把数据发送到下游进行汇总前，需要收集到指定的键对应的所有数据。如果输入源是无边界的，那么我们不知道何时才能收集到所有的数据。所以通常的解决方案是对数据使用窗口操作。</p>
 <h2 id="窗口">窗口</h2>
 <h3 id="时间语义">时间语义</h3>
@@ -159,9 +188,11 @@ Dataflow 模型提出：</p>
 <h4 id="窗口分配">窗口分配</h4>
 <p>每一个原始的事件，在业务处理函数之前，其实都是（key, value, event_time）这样一个三元组。而 AssignWindows 要做的，就是把这个三元组，根据我们的处理逻辑，变成（key, value, event_time, window）这样的四元组。</p>
 <p>需要注意的是，在窗口分配过程中，滑动窗口中存在区间重合的情况，那么在为事件分配窗口的过程中，按照上文四元组的定义，可能一个事件会变成多个事件；</p>
-<p><img src="/assets/img/dataflow-window-assign.svg" alt="dataflow-window-assign"></p>
+<p><img src="/assets/img/dataflow-window-assign.svg" alt="dataflow-window-assign" loading="lazy" decoding="async" />
+</p>
 <h4 id="窗口合并">窗口合并</h4>
-<p><img src="/assets/img/dataflow-assign-merge-window.svg" alt="dataflow-assign-merge-window"></p>
+<p><img src="/assets/img/dataflow-assign-merge-window.svg" alt="dataflow-assign-merge-window" loading="lazy" decoding="async" />
+</p>
 <p>Dataflow 里，通过 <code>AssignWindows+MergeWindows</code> 的组合，来进行相应的数据统计。我们还是以前面会话窗口中的案例：客户 30 分钟没有互动就算作超时。</p>
 <p>因为要根据同一个用户的行为进行分析，所以 Key 是用户 ID 。那么对应的 Value 里，可以记录消息发送方，以及对应的消息内容。而 <code>event_time</code>，则是实际消息发送的时间。对于每一个事件，我们进行    <code>AssignWindows</code> 的时候，都是把对应的时间窗口，设置成 <code>[eventt​ime,eventt​ime+30)</code>。也就是事件发生之后的 30 分钟超时时间之内，都是这个事件对应会话的时间窗口。而在同一个 Key 的多个事件，我们可以把这些窗口合并。对于会话窗口，如果两个事件的窗口之间有重合部分，我们就可以把它们合并成一个更大的时间窗口。而如果不同事件之间的窗口没有重合，那么这两个事件就还是两个各自独立的时间窗口。</p>
 <p>例如同一个用户下，有三个事件，发生的时间分别是 <code>13:02</code>、<code>13:14</code>、<code>13:57</code>。那么分配窗口的时候，三个窗口会是 <code>[13:02,13:32)</code>，<code>[13:14,13:44)</code> 以及 <code>[13:57,14:27)</code>。前两个时间窗口是有重叠部分的，但是第三个时间窗口并没有重叠，对应的窗口会合并成 <code>[13:02,13:44)</code> 以及 <code>[13:57,14:27)</code> 这样两个时间窗口。</p>
@@ -182,7 +213,8 @@ Dataflow 模型提出：</p>
 <ul>
 <li>
 <p>以前面的客服会话为例：原本先收到了三个事件，<code>13:02</code>、<code>13:14</code>、<code>13:57</code>，根据 30 分钟的会话窗口，经过合并后，窗口就变成了 <code>[13:02,13:44)</code> 以及 <code>[13:57,14:27)</code> 这样两个时间窗口。并且，这两个会话分别作为两条记录，向下游的不同计算节点下发了。这个时候，我们又接收到了一条姗姗来迟的新日志，日志的时间是 <code>13:40</code>，这个用户其实只有一个会话 <code>[13:02,14:27)</code>。所以，我们不仅要向下游发送一个新会话出去，还需要能够“撤回”之前已经发送的两个错误的会话。</p>
-<p><img src="/assets/img/dataflow-rollback.svg" alt="dataflow-rollback"></p>
+<p><img src="/assets/img/dataflow-rollback.svg" alt="dataflow-rollback" loading="lazy" decoding="async" />
+</p>
 </li>
 </ul>
 </li>
@@ -194,26 +226,32 @@ Dataflow 模型提出：</p>
 <li><a href="https://developer.aliyun.com/article/64911">https://developer.aliyun.com/article/64911</a></li>
 </ul>
 
-</main>
+    </div>
+    <section class="article-comments">
+      
+<div id="utterances-container"
+     class="utterances-host"
+     data-repo="qiref/qiref.github.io"
+     data-issue-term="pathname"
+     data-label="Comment"
+     data-theme-light="github-light"
+     data-theme-dark="github-dark">
+</div>
 
-  <footer>
-  
-<script src="https://utteranc.es/client.js"
-        repo="qiref/qiref.github.io"
-        issue-term="pathname"
-        label="Comment"
-        theme="github-light"
-        crossorigin="anonymous"
-        async>
-</script>
+    </section>
+  </article>
+</div>
 
-  <script src="/js/main.js" defer></script>
-  
-  
-  <hr/>
-  © powered by <a href="https://gohugo.io/">Hugo</a> &amp; <a href="https://github.com/qiref/hugo-zen">Hugo Zen</a>  2017 &ndash; 2026 | <a href="https://github.com/qiref">Github</a>
-  
-  </footer>
+<footer class="site-footer">
+      <div class="site-footer-inner">
+        <span class="footer-copy">© 2017 – 2026 <a href="/">大道至简</a></span>
+        <span class="footer-links"><a href="/post/">文章</a><span>·</span><a href="/note/">随笔</a><span>·</span><a href="/tags/">标签</a><span>·</span><a href="/about/">关于</a><span>·</span><a href="/index.xml">RSS</a><span>·</span><a href="https://github.com/qiref" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+      </div>
+    </footer>
+
+    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式"}</script>
+    <script src="/js/hugo-zen.js" defer></script>
+    
   </body>
 </html>
 

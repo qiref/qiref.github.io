@@ -1,14 +1,22 @@
 <!DOCTYPE html>
-<html lang="cn-zh">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tags | 大道至简</title>
-    <link rel="stylesheet" href="/css/style.css" />
-    <link rel="stylesheet" href="/css/fonts.css" />
-    <link rel="stylesheet" href="/css/custom.css" />
-    <link rel="stylesheet" href="/css/hugo-zen.css" />
-    <link rel="stylesheet" href="/css/heatmap.css" />
+    <title>Tags · 大道至简</title>
+    <meta name="description" content="大道至简 — 技术架构、源码解析与个人随笔。">
+    <link rel="alternate" type="application/rss&#43;xml" href="https://qiref.github.io/tags/index.xml" title="大道至简">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('hugo-zen-mode');
+          var mode = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-mode', mode);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/hugo-zen.css">
     
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-PGMJFXZJRT"></script>
     <script>
@@ -19,312 +27,246 @@
     </script>
     
   </head>
-
-  <body>
-    <nav>
-    <ul class="menu">
-      
-      <li><a href="/">Home</a></li>
-      
-      <li><a href="/post/">Posts</a></li>
-      
-      <li><a href="/tags/">Tags</a></li>
-      
-      <li><a href="/about/">About</a></li>
-      
-      <li><a href="/note/">Note</a></li>
-      
-      <li><a href="/index.xml">Subscribe</a></li>
-      
-      
-      <li class="search-container">
-        <button type="button" id="search-trigger" class="search-trigger" aria-label="搜索文章 (⌘K)" title="搜索 (⌘K)">
-          <svg class="search-trigger-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-            <path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path>
-          </svg>
-          <span class="search-trigger-kbd">⌘K</span>
-        </button>
-      </li>
-      
-    </ul>
-    <hr/>
-    </nav>
-
-    
-    <div id="search-modal" class="search-modal" aria-hidden="true" data-search-index="/index.json">
+  <body class="is-list">
+    <div id="search-modal" class="search-modal" aria-hidden="true"
+         data-search-index="/index.json"
+         data-url-home="/"
+         data-url-post="/post/"
+         data-url-note="/note/"
+         data-url-tags="/tags/"
+         data-url-about="/about/">
       <div class="search-backdrop" id="search-backdrop"></div>
-      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索与快捷跳转">
         <div class="search-header">
           <svg class="search-input-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
             <path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path>
           </svg>
-          <input type="text" id="search-input" placeholder="搜索文章标题或内容..." autocomplete="off" spellcheck="false">
+          <input type="text" id="search-input" placeholder="搜索文章标题、标签或正文..." autocomplete="off" spellcheck="false">
           <button type="button" id="search-clear" class="search-clear" aria-label="清空输入" hidden>&times;</button>
           <kbd class="search-esc" id="search-esc-btn" title="关闭 (ESC)">ESC</kbd>
         </div>
         <div id="search-results" class="search-body"></div>
         <div class="search-footer">
           <div class="search-hints">
-            <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
-            <span><kbd>↵</kbd> 打开</span>
-            <span><kbd>ESC</kbd> 关闭</span>
+            <span>↑↓ 选择</span>
+            <span>·</span>
+            <span>↵ 打开</span>
+            <span>·</span>
+            <span>ESC 关闭</span>
           </div>
           <div id="search-count" class="search-count"></div>
         </div>
       </div>
     </div>
+<main class="list-container">
+  <div class="page-topbar">
+    <a class="page-back-link" href="/" aria-label="返回首页" title="返回首页"><svg class="back-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg>
+</a>
+    <div class="page-tools">
+  <button type="button" class="page-tool-btn page-search-btn" data-search-trigger aria-label="站内搜索 (⌘K)" title="搜索与跳转 (⌘K)">
+    <svg class="page-search-icon" width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7.5"/>
+      <path d="M20.5 20.5 16.4 16.4"/>
+    </svg>
+    <span class="page-search-kbd" aria-hidden="true">
+      <svg class="kbd-shortcut-svg" width="26" height="14" viewBox="0 0 38 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.5 5V15a2.5 2.5 0 1 0 2.5-2.5H5a2.5 2.5 0 1 0 2.5 2.5V5a2.5 2.5 0 1 0-2.5 2.5h10a2.5 2.5 0 1 0-2.5-2.5Z"/>
+        <path d="M24.5 2.5V17.5M34.5 2.5L24.5 11.2M27.7 8.4L35 17.5"/>
+      </svg>
+    </span>
+  </button>
+  <button type="button" class="page-tool-btn page-theme-btn" data-theme-toggle aria-label="切换浅色/深色模式" title="切换浅色/深色模式">
+    <svg class="icon-sun" width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</div>
+
+  </div>
+
+  <header class="list-header">
+    <h1 class="list-title">标签</h1>
+    <div class="list-meta">
+      <span>46 个主题</span>
+      <span class="meta-sep">·</span>
+      <span>82 篇文章</span>
+    </div>
+  </header>
+
+  <div class="tags-directory">
+    <section class="tags-section">
+      <div class="tags-section-col">
+        <h2 class="tags-section-label">核心主题</h2>
+      </div>
+      <div class="tags-core-grid">
+        <a class="tag-core-link" href="/tags/go/">
+          <span class="tag-label"><span class="tag-hash">#</span>Go</span>
+          <span class="tag-count">18</span>
+        </a>
+        <a class="tag-core-link" href="/tags/journal/">
+          <span class="tag-label"><span class="tag-hash">#</span>Journal</span>
+          <span class="tag-count">16</span>
+        </a>
+        <a class="tag-core-link" href="/tags/english-learning/">
+          <span class="tag-label"><span class="tag-hash">#</span>English Learning</span>
+          <span class="tag-count">14</span>
+        </a>
+        <a class="tag-core-link" href="/tags/flink/">
+          <span class="tag-label"><span class="tag-hash">#</span>Flink</span>
+          <span class="tag-count">13</span>
+        </a>
+        <a class="tag-core-link" href="/tags/algorithm/">
+          <span class="tag-label"><span class="tag-hash">#</span>Algorithm</span>
+          <span class="tag-count">12</span>
+        </a>
+        <a class="tag-core-link" href="/tags/paper/">
+          <span class="tag-label"><span class="tag-hash">#</span>Paper</span>
+          <span class="tag-count">5</span>
+        </a>
+        <a class="tag-core-link" href="/tags/git/">
+          <span class="tag-label"><span class="tag-hash">#</span>Git</span>
+          <span class="tag-count">3</span>
+        </a>
+        <a class="tag-core-link" href="/tags/java/">
+          <span class="tag-label"><span class="tag-hash">#</span>Java</span>
+          <span class="tag-count">3</span>
+        </a>
+        <a class="tag-core-link" href="/tags/note/">
+          <span class="tag-label"><span class="tag-hash">#</span>Note</span>
+          <span class="tag-count">3</span>
+        </a>
+      </div>
+    </section>
+    <section class="tags-section">
+      <div class="tags-section-col">
+        <h2 class="tags-section-label">专题索引</h2>
+      </div>
+      <div class="tags-index-flow">
+        <a class="tag-index-link" href="/tags/arthas/">
+          <span class="tag-hash">#</span><span class="tag-name">Arthas</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/b&#43;%E6%A0%91/">
+          <span class="tag-hash">#</span><span class="tag-name">B&#43;树</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/b%E6%A0%91/">
+          <span class="tag-hash">#</span><span class="tag-name">B树</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/cas/">
+          <span class="tag-hash">#</span><span class="tag-name">CAS</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/dblog/">
+          <span class="tag-hash">#</span><span class="tag-name">DBLog</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/designpatterns/">
+          <span class="tag-hash">#</span><span class="tag-name">DesignPatterns</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/docker/">
+          <span class="tag-hash">#</span><span class="tag-name">Docker</span><span class="tag-index-count">2</span>
+        </a>
+        <a class="tag-index-link" href="/tags/hbase/">
+          <span class="tag-hash">#</span><span class="tag-name">HBase</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/jvm/">
+          <span class="tag-hash">#</span><span class="tag-name">JVM</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/kubernates/">
+          <span class="tag-hash">#</span><span class="tag-name">Kubernates</span><span class="tag-index-count">2</span>
+        </a>
+        <a class="tag-index-link" href="/tags/linux/">
+          <span class="tag-hash">#</span><span class="tag-name">Linux</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/lock/">
+          <span class="tag-hash">#</span><span class="tag-name">Lock</span><span class="tag-index-count">2</span>
+        </a>
+        <a class="tag-index-link" href="/tags/log4j/">
+          <span class="tag-hash">#</span><span class="tag-name">Log4j</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/lsm-tree/">
+          <span class="tag-hash">#</span><span class="tag-name">LSM Tree</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/mutex/">
+          <span class="tag-hash">#</span><span class="tag-name">Mutex</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/mysql/">
+          <span class="tag-hash">#</span><span class="tag-name">MySQL</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/paxos/">
+          <span class="tag-hash">#</span><span class="tag-name">Paxos</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/pprof/">
+          <span class="tag-hash">#</span><span class="tag-name">Pprof</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/protobuf/">
+          <span class="tag-hash">#</span><span class="tag-name">ProtoBuf</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/redis/">
+          <span class="tag-hash">#</span><span class="tag-name">Redis</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/redlock/">
+          <span class="tag-hash">#</span><span class="tag-name">Redlock</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/skip-lists/">
+          <span class="tag-hash">#</span><span class="tag-name">Skip Lists</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/spark/">
+          <span class="tag-hash">#</span><span class="tag-name">Spark</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/springboot/">
+          <span class="tag-hash">#</span><span class="tag-name">SpringBoot</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/sstable/">
+          <span class="tag-hash">#</span><span class="tag-name">SSTable</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/wal/">
+          <span class="tag-hash">#</span><span class="tag-name">WAL</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/zookeeper/">
+          <span class="tag-hash">#</span><span class="tag-name">Zookeeper</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F/">
+          <span class="tag-hash">#</span><span class="tag-name">分布式</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E9%97%AE%E9%A2%98/">
+          <span class="tag-hash">#</span><span class="tag-name">分布式共识问题</span><span class="tag-index-count">2</span>
+        </a>
+        <a class="tag-index-link" href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E4%BA%8B%E5%8A%A1/">
+          <span class="tag-hash">#</span><span class="tag-name">分布式事务</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81/">
+          <span class="tag-hash">#</span><span class="tag-name">分布式锁</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/%E7%BA%A2%E6%A5%BC%E6%A2%A6/">
+          <span class="tag-hash">#</span><span class="tag-name">红楼梦</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/%E4%B8%A4%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4/">
+          <span class="tag-hash">#</span><span class="tag-name">两阶段提交</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/%E5%AE%B9%E5%99%A8/">
+          <span class="tag-hash">#</span><span class="tag-name">容器</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/%E4%B8%89%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4/">
+          <span class="tag-hash">#</span><span class="tag-name">三阶段提交</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/%E6%8A%95%E8%B5%84/">
+          <span class="tag-hash">#</span><span class="tag-name">投资</span><span class="tag-index-count">1</span>
+        </a>
+        <a class="tag-index-link" href="/tags/%E7%BD%91%E7%BB%9C/">
+          <span class="tag-hash">#</span><span class="tag-name">网络</span><span class="tag-index-count">1</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+      <div class="site-footer-inner">
+        <span class="footer-copy">© 2017 – 2026 <a href="/">大道至简</a></span>
+        <span class="footer-links"><a href="/post/">文章</a><span>·</span><a href="/note/">随笔</a><span>·</span><a href="/tags/">标签</a><span>·</span><a href="/about/">关于</a><span>·</span><a href="/index.xml">RSS</a><span>·</span><a href="https://github.com/qiref" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+      </div>
+    </footer>
+
+    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式"}</script>
+    <script src="/js/hugo-zen.js" defer></script>
     
-
-
-<div class="page-header">
-  <h1 class="page-title">Tags</h1>
-  <span class="page-count">46 个标签</span>
-</div>
-
-<div class="tags-cloud">
-  
-  <a class="tag-pill" href="/tags/go/">
-    <span class="tag-pill-name">Go</span>
-    <span class="tag-pill-count">18</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/journal/">
-    <span class="tag-pill-name">Journal</span>
-    <span class="tag-pill-count">16</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/english-learning/">
-    <span class="tag-pill-name">English Learning</span>
-    <span class="tag-pill-count">14</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/flink/">
-    <span class="tag-pill-name">Flink</span>
-    <span class="tag-pill-count">13</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/algorithm/">
-    <span class="tag-pill-name">Algorithm</span>
-    <span class="tag-pill-count">12</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/paper/">
-    <span class="tag-pill-name">Paper</span>
-    <span class="tag-pill-count">5</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/git/">
-    <span class="tag-pill-name">Git</span>
-    <span class="tag-pill-count">3</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/java/">
-    <span class="tag-pill-name">Java</span>
-    <span class="tag-pill-count">3</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/note/">
-    <span class="tag-pill-name">Note</span>
-    <span class="tag-pill-count">3</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/docker/">
-    <span class="tag-pill-name">Docker</span>
-    <span class="tag-pill-count">2</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/kubernates/">
-    <span class="tag-pill-name">Kubernates</span>
-    <span class="tag-pill-count">2</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/lock/">
-    <span class="tag-pill-name">Lock</span>
-    <span class="tag-pill-count">2</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E9%97%AE%E9%A2%98/">
-    <span class="tag-pill-name">分布式共识问题</span>
-    <span class="tag-pill-count">2</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/arthas/">
-    <span class="tag-pill-name">Arthas</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/b&#43;%E6%A0%91/">
-    <span class="tag-pill-name">B&#43;树</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/b%E6%A0%91/">
-    <span class="tag-pill-name">B树</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/cas/">
-    <span class="tag-pill-name">CAS</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/dblog/">
-    <span class="tag-pill-name">DBLog</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/designpatterns/">
-    <span class="tag-pill-name">DesignPatterns</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/hbase/">
-    <span class="tag-pill-name">HBase</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/jvm/">
-    <span class="tag-pill-name">JVM</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/linux/">
-    <span class="tag-pill-name">Linux</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/log4j/">
-    <span class="tag-pill-name">Log4j</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/lsm-tree/">
-    <span class="tag-pill-name">LSM Tree</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/mutex/">
-    <span class="tag-pill-name">Mutex</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/mysql/">
-    <span class="tag-pill-name">MySQL</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/paxos/">
-    <span class="tag-pill-name">Paxos</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/pprof/">
-    <span class="tag-pill-name">Pprof</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/protobuf/">
-    <span class="tag-pill-name">ProtoBuf</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/redis/">
-    <span class="tag-pill-name">Redis</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/redlock/">
-    <span class="tag-pill-name">Redlock</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/skip-lists/">
-    <span class="tag-pill-name">Skip Lists</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/spark/">
-    <span class="tag-pill-name">Spark</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/springboot/">
-    <span class="tag-pill-name">SpringBoot</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/sstable/">
-    <span class="tag-pill-name">SSTable</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/wal/">
-    <span class="tag-pill-name">WAL</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/zookeeper/">
-    <span class="tag-pill-name">Zookeeper</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/%E4%B8%89%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4/">
-    <span class="tag-pill-name">三阶段提交</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/%E4%B8%A4%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4/">
-    <span class="tag-pill-name">两阶段提交</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F/">
-    <span class="tag-pill-name">分布式</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E4%BA%8B%E5%8A%A1/">
-    <span class="tag-pill-name">分布式事务</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81/">
-    <span class="tag-pill-name">分布式锁</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/%E5%AE%B9%E5%99%A8/">
-    <span class="tag-pill-name">容器</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/%E6%8A%95%E8%B5%84/">
-    <span class="tag-pill-name">投资</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/%E7%BA%A2%E6%A5%BC%E6%A2%A6/">
-    <span class="tag-pill-name">红楼梦</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-  <a class="tag-pill" href="/tags/%E7%BD%91%E7%BB%9C/">
-    <span class="tag-pill-name">网络</span>
-    <span class="tag-pill-count">1</span>
-  </a>
-  
-</div>
-
-  <footer>
-  
-
-  <script src="/js/main.js" defer></script>
-  
-  
-  <hr/>
-  © powered by <a href="https://gohugo.io/">Hugo</a> &amp; <a href="https://github.com/qiref/hugo-zen">Hugo Zen</a>  2017 &ndash; 2026 | <a href="https://github.com/qiref">Github</a>
-  
-  </footer>
   </body>
 </html>
 

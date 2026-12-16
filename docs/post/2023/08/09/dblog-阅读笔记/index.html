@@ -1,14 +1,21 @@
 <!DOCTYPE html>
-<html lang="cn-zh">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>DBLog 阅读笔记 | 大道至简</title>
-    <link rel="stylesheet" href="/css/style.css" />
-    <link rel="stylesheet" href="/css/fonts.css" />
-    <link rel="stylesheet" href="/css/custom.css" />
-    <link rel="stylesheet" href="/css/hugo-zen.css" />
-    <link rel="stylesheet" href="/css/heatmap.css" />
+    <title>DBLog 阅读笔记 · 大道至简</title>
+    <meta name="description" content="介绍 论文原名: DBLog: A Watermark Based Change-Data-Capture Framework , 基于 Watermark 的 Change-Data-Capture(数据库实时捕获已提交的变更记录) 框架, 本质上是解决数据库同步(全">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('hugo-zen-mode');
+          var mode = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-mode', mode);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/hugo-zen.css">
     
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-PGMJFXZJRT"></script>
     <script>
@@ -19,110 +26,132 @@
     </script>
     
   </head>
-
-  <body>
-    <nav>
-    <ul class="menu">
-      
-      <li><a href="/">Home</a></li>
-      
-      <li><a href="/post/">Posts</a></li>
-      
-      <li><a href="/tags/">Tags</a></li>
-      
-      <li><a href="/about/">About</a></li>
-      
-      <li><a href="/note/">Note</a></li>
-      
-      <li><a href="/index.xml">Subscribe</a></li>
-      
-      
-      <li class="search-container">
-        <button type="button" id="search-trigger" class="search-trigger" aria-label="搜索文章 (⌘K)" title="搜索 (⌘K)">
-          <svg class="search-trigger-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-            <path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path>
-          </svg>
-          <span class="search-trigger-kbd">⌘K</span>
-        </button>
-      </li>
-      
-    </ul>
-    <hr/>
-    </nav>
-
-    
-    <div id="search-modal" class="search-modal" aria-hidden="true" data-search-index="/index.json">
+  <body class="is-single">
+    <div id="search-modal" class="search-modal" aria-hidden="true"
+         data-search-index="/index.json"
+         data-url-home="/"
+         data-url-post="/post/"
+         data-url-note="/note/"
+         data-url-tags="/tags/"
+         data-url-about="/about/">
       <div class="search-backdrop" id="search-backdrop"></div>
-      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索与快捷跳转">
         <div class="search-header">
           <svg class="search-input-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
             <path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path>
           </svg>
-          <input type="text" id="search-input" placeholder="搜索文章标题或内容..." autocomplete="off" spellcheck="false">
+          <input type="text" id="search-input" placeholder="搜索文章标题、标签或正文..." autocomplete="off" spellcheck="false">
           <button type="button" id="search-clear" class="search-clear" aria-label="清空输入" hidden>&times;</button>
           <kbd class="search-esc" id="search-esc-btn" title="关闭 (ESC)">ESC</kbd>
         </div>
         <div id="search-results" class="search-body"></div>
         <div class="search-footer">
           <div class="search-hints">
-            <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
-            <span><kbd>↵</kbd> 打开</span>
-            <span><kbd>ESC</kbd> 关闭</span>
+            <span>↑↓ 选择</span>
+            <span>·</span>
+            <span>↵ 打开</span>
+            <span>·</span>
+            <span>ESC 关闭</span>
           </div>
           <div id="search-count" class="search-count"></div>
         </div>
       </div>
     </div>
-    
 
-<div class="article-meta">
-  <h1 class="article-title">DBLog 阅读笔记</h1>
-  <div class="article-info">
-    <time class="article-date" datetime="2023-08-09">2023/08/09</time><span class="meta-sep">·</span>
-    <div class="article-tags">
-      <a class="article-tag" href="/tags/algorithm">Algorithm</a>
-      <a class="article-tag" href="/tags/paper">Paper</a>
-      <a class="article-tag" href="/tags/dblog">DBLog</a>
+<div class="mobile-sticky-bar" id="mobile-sticky-bar" aria-hidden="true">
+  <div class="mobile-sticky-inner">
+    <a href="#article-top" class="mobile-sticky-title" title="返回顶部">DBLog 阅读笔记</a>
+    <div class="mobile-sticky-actions">
+      <div class="toc-dropdown-wrap">
+        <button type="button" class="toc-trigger" id="mobile-toc-trigger" aria-expanded="false" aria-controls="mobile-toc-popover">
+          <span class="toc-trigger-label" id="mobile-toc-label">目录</span>
+          <svg class="toc-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M2.5 4.5L6 8l3.5-3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="toc-popover" id="mobile-toc-popover" role="region" aria-label="文章目录">
+          <div class="toc-popover-header">
+            <span>目录</span>
+            <span class="toc-progress-pct" data-progress-pct>0%</span>
+          </div>
+          <div class="toc-popover-body">
+            <nav class="toc-nav" aria-label="文章目录"><ul><li class="toc-item toc-level-2"><a href="#%e4%bb%8b%e7%bb%8d">介绍</a></li><li class="toc-item toc-level-2"><a href="#%e7%ae%97%e6%b3%95%e6%b5%81%e7%a8%8b">算法流程</a></li><li class="toc-item toc-level-2"><a href="#%e5%8f%82%e8%80%83">参考</a></li></ul></nav>
+          </div>
+        </div>
+      </div>
     </div>
+    <div class="reading-progress-bar" data-progress-bar aria-hidden="true"></div>
   </div>
 </div>
 
+<div class="article-shell" id="article-top">
+  <div class="page-topbar article-topbar">
+    <a class="page-back-link" href="/" aria-label="返回首页" title="返回首页"><svg class="back-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg>
+</a>
+    <div class="page-tools">
+  <button type="button" class="page-tool-btn page-search-btn" data-search-trigger aria-label="站内搜索 (⌘K)" title="搜索与跳转 (⌘K)">
+    <svg class="page-search-icon" width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7.5"/>
+      <path d="M20.5 20.5 16.4 16.4"/>
+    </svg>
+    <span class="page-search-kbd" aria-hidden="true">
+      <svg class="kbd-shortcut-svg" width="26" height="14" viewBox="0 0 38 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.5 5V15a2.5 2.5 0 1 0 2.5-2.5H5a2.5 2.5 0 1 0 2.5 2.5V5a2.5 2.5 0 1 0-2.5 2.5h10a2.5 2.5 0 1 0-2.5-2.5Z"/>
+        <path d="M24.5 2.5V17.5M34.5 2.5L24.5 11.2M27.7 8.4L35 17.5"/>
+      </svg>
+    </span>
+  </button>
+  <button type="button" class="page-tool-btn page-theme-btn" data-theme-toggle aria-label="切换浅色/深色模式" title="切换浅色/深色模式">
+    <svg class="icon-sun" width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</div>
 
-<aside class="toc-sidebar" id="toc-sidebar" aria-label="文章目录">
-  <div class="toc-lines" id="toc-lines" aria-hidden="true"></div>
-  <div class="toc-card" id="toc-card">
-    <nav id="TableOfContents">
-  <ul>
-    <li><a href="#介绍">介绍</a></li>
-    <li><a href="#算法流程">算法流程</a>
-      <ul>
-        <li><a href="#chunk-划分">chunk 划分</a></li>
-        <li><a href="#watermark">watermark</a>
-          <ul>
-            <li><a href="#算法伪码">算法伪码</a></li>
-            <li><a href="#算法步骤分析">算法步骤分析</a></li>
-          </ul>
-        </li>
-        <li><a href="#问题">问题</a>
-          <ul>
-            <li><a href="#当chunk划分完之后-进入增量的-binlog-offset-应该如何选取">当chunk划分完之后, 进入增量的 binlog offset 应该如何选取?</a></li>
-            <li><a href="#多个-chunk-读取是并行的-如果两个-chunk-的-lw-到-hw-binlog-数据有交叉-或者-chunk-乱序-是否会影响结果">多个 chunk 读取是并行的, 如果两个 chunk 的 <code>lw</code> 到 <code>hw</code> binlog 数据有交叉, 或者 chunk 乱序, 是否会影响结果?</a></li>
-          </ul>
-        </li>
-      </ul>
-    </li>
-    <li><a href="#参考">参考</a></li>
-  </ul>
-</nav>
   </div>
-</aside>
+  <aside class="toc-sidebar" id="toc-sidebar" aria-label="文章导航">
+    <div class="toc-sidebar-inner">
+      <div class="sidebar-sticky-head" id="sidebar-sticky-head">
+        <a href="#article-top" class="sidebar-article-title" title="返回顶部">DBLog 阅读笔记</a>
+        <div class="sidebar-progress-row" aria-label="阅读进度">
+          <div class="sidebar-progress-track" aria-hidden="true">
+            <div class="sidebar-progress-fill" data-progress-bar></div>
+          </div>
+          <span class="sidebar-pct" data-progress-pct>0%</span>
+        </div>
+      </div>
 
+      <div class="sidebar-toc-stage" id="sidebar-toc-stage">
+        <div class="toc-piano" id="sidebar-toc-piano" aria-hidden="true">
+          <div class="toc-nav toc-piano-nav"><ul><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#%e4%bb%8b%e7%bb%8d" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#%e7%ae%97%e6%b3%95%e6%b5%81%e7%a8%8b" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#%e5%8f%82%e8%80%83" tabindex="-1" aria-hidden="true"></a></li></ul></div>
+        </div>
+        <div class="sidebar-toc-nav" id="sidebar-toc-nav">
+          <nav class="toc-nav" aria-label="文章目录"><ul><li class="toc-item toc-level-2"><a href="#%e4%bb%8b%e7%bb%8d">介绍</a></li><li class="toc-item toc-level-2"><a href="#%e7%ae%97%e6%b3%95%e6%b5%81%e7%a8%8b">算法流程</a></li><li class="toc-item toc-level-2"><a href="#%e5%8f%82%e8%80%83">参考</a></li></ul></nav>
+        </div>
+      </div>
+    </div>
+  </aside>
 
-<main>
-<h2 id="介绍">介绍</h2>
+  <article class="editorial-article">
+    <header class="article-hero">
+      <h1 class="article-title">DBLog 阅读笔记</h1>
+
+      <div class="article-meta-bar">
+        <time datetime="2023-08-09">2023 年 8 月 9 日</time><span class="meta-sep">·</span>
+        <span>约 5 分钟</span><span class="meta-sep">·</span>
+        <span class="meta-tags">
+          <a class="meta-tag-link" href="/tags/algorithm">#Algorithm</a>
+          <a class="meta-tag-link" href="/tags/paper">#Paper</a>
+          <a class="meta-tag-link" href="/tags/dblog">#DBLog</a>
+        </span>
+      </div>
+    </header>
+
+    <div class="editorial-content" id="editorial-content">
+      <h2 id="介绍">介绍</h2>
 <p>论文原名: <code>DBLog: A Watermark Based Change-Data-Capture Framework</code> , 基于 <code>Watermark</code> 的 <code>Change-Data-Capture</code>(数据库实时捕获已提交的变更记录) 框架, 本质上是解决数据库同步(全量+增量)的框架, <code>Watermark</code> 是框架使用的一种手段, 在源表中创建表,生成唯一 uuid 并更新表数据, 在源表中就会生成一条变更记录,记作 <code>Watermark</code> 的变更记录, 通过 <code>High Watermark</code> 和 <code>Low Watermark </code> 将变更记录分割, 保证 select chunk 数据包含了增量的变更记录.</p>
 <p>框架整体架构如下:</p>
-<p><img src="/assets/img/DBLog-1.svg" alt="DBLog-1"></p>
+<p><img src="/assets/img/DBLog-1.svg" alt="DBLog-1" loading="lazy" decoding="async" />
+</p>
 <p>框架特点:</p>
 <ul>
 <li>按顺序处理捕获到的 <code>changelog</code>;</li>
@@ -136,7 +165,8 @@
 <h2 id="算法流程">算法流程</h2>
 <h3 id="chunk-划分">chunk 划分</h3>
 <p>对于源表数据, 全量数据使用分块读取, 基于 <code>primary key</code> 顺序排序, 将全量数据划分为 N 个 chunk;</p>
-<p><img src="/assets/img/DBLog-2.svg" alt="DBLog-2"></p>
+<p><img src="/assets/img/DBLog-2.svg" alt="DBLog-2" loading="lazy" decoding="async" />
+</p>
 <h3 id="watermark">watermark</h3>
 <p>基于 chunk 划分, 然后 chunk 数据全量写入下游之后, 再将源表的变更记录 <code>changelog</code> 增量同步到下游, 整体思路就是这样, 但是划分 chunk 有个问题需要解决, 就是先同步到下游的数据不一定的最终的数据, 例如上图 chunk1 中的数据在同步到下游之后可能会删除, 那chunk1 的数据写到下游之后, 下游就会出现脏数据; 如何解决 chunk 和 <code>changelog</code> 之间不会相互覆盖的问题?</p>
 <p>为了解决这一问题, DBLog 的解决办法是引入 <code>watermark</code> 的机制, 在查询 chunk 期间, 对 <code>changelog</code> 进行标记 , 然后去移除 select chunk 期间, chunk 数据中对应的 <code>changelog</code> 数据, 这样就解决了 select chunk 数据和期间对应的 <code>changelog</code> 数据的顺序问题 , 这也就是论文的精妙之处!</p>
@@ -180,18 +210,22 @@
 </span></span><span class="line"><span class="cl">  <span class="p">}</span>
 </span></span></code></pre></div><h4 id="算法步骤分析">算法步骤分析</h4>
 <p>示例表，k1 到 k6 为主键。每个更改日志条目表示主键的创建、更新或删除事件。在下图展示了<code>watermark</code>的生成和chunk的选择（step 1 到 step 4）。重点看从位于<code>watermark</code>之间的主键结果: 删除选定chunk的行（step 5 到 step 7）。</p>
-<p><img src="/assets/img/DBLog-3.svg" alt="DBLog-3"></p>
-<p><img src="/assets/img/DBLog-4.svg" alt="DBLog-4"></p>
+<p><img src="/assets/img/DBLog-3.svg" alt="DBLog-3" loading="lazy" decoding="async" />
+</p>
+<p><img src="/assets/img/DBLog-4.svg" alt="DBLog-4" loading="lazy" decoding="async" />
+</p>
 <p>如果一个或多个事务在 <code>lw</code> 和 <code>hw</code> 之间提交了大量的行更改，则可能会出现大量的 <code>changelog</code>。这就是为什么论文在 step 2-4 期间会短暂地暂停日志处理，从而保证不会遗漏<code>watermark</code>, 这样<code>changelog</code>处理就可以在以后逐个事件地恢复。日志处理暂停的时间很短，因为 step 2-4 预计会比较快：水印更新是单个的写操作，而 <code>SELECT</code> 操作有一定的范围, 可能耗时较长。</p>
 <p>在第 7 步接收到<code>hw</code>后，非冲突的chunk块将被提交写入，以便按顺序发送到下游。这是一个非阻塞操作，因为写入在单独的线程中运行，允许在step 7 之后快速恢复日志处理。然后，<code>changelog</code>处理将继续处理<code>hw</code>之后发生的事件。</p>
 <p>在下图中，使用上图相同的示例来描述整个同步数据的写顺序, 出现在<code>hw</code>之前的<code>changelog</code>首先被写入, 然后是chunk结果(被修正后), 最后是在<code>hw</code>之后发生的<code>changelog</code>。</p>
-<p><img src="/assets/img/DBLog-5.svg" alt="DBLog-5"></p>
+<p><img src="/assets/img/DBLog-5.svg" alt="DBLog-5" loading="lazy" decoding="async" />
+</p>
 <h3 id="问题">问题</h3>
 <h4 id="当chunk划分完之后-进入增量的-binlog-offset-应该如何选取">当chunk划分完之后, 进入增量的 binlog offset 应该如何选取?</h4>
 <p>chunk 划分过程中,实际上已经把 <code>lw</code> 到 <code>hw</code> 范围中的增量数据, 合并到 chunk 的全量数据中(只合并chunk范围内的数据), 因此, 增量阶段的 binlog offset 应该要从chuck中最小的 <code>hw</code> 开始, 一直到最大的 <code>hw</code> 为止, 这个范围内的数据, 如果 binlog 已经包含在 chunk 中, 就无需处理, 否则往下游发送;</p>
 <p>增量阶段开始的 offset 为什么不是最小的 <code>lw</code> ? 如果从chuck中最小的 <code>hw</code> 开始, 那从 <code>lw - hw</code> 这一段的 binlog中, 没被合并到 chunk 中的 binlog不就漏掉了?</p>
 <p>如下图, [lw1, hw1] 这个范围中, 如果在 chunk 中, 会合并, 如果不在 chunk 中, 这个范围的数据在下一个 chunk 的全量阶段能查询到, 所以从 <code>min(hw)</code> 的 offset 开启增量阶段即可.</p>
-<p><img src="/assets/img/DBLog-6.svg" alt="DBLog-6"></p>
+<p><img src="/assets/img/DBLog-6.svg" alt="DBLog-6" loading="lazy" decoding="async" />
+</p>
 <h4 id="多个-chunk-读取是并行的-如果两个-chunk-的-lw-到-hw-binlog-数据有交叉-或者-chunk-乱序-是否会影响结果">多个 chunk 读取是并行的, 如果两个 chunk 的 <code>lw</code> 到 <code>hw</code> binlog 数据有交叉, 或者 chunk 乱序, 是否会影响结果?</h4>
 <p>在增量阶段开始时, 会从 <code>min(hw)</code> 的 offset 开始消费 binlog, 直到 <code>max(hw)</code>, 此范围中的数据, 如果是不在对应的 chunk 中(全量阶段已经合并), 则会向下游发送;</p>
 <p>当 watermark 有交叉时, 交叉部分的 binlog 会依次在不同的 chunk 中进行判断, 因此不会重复;
@@ -200,26 +234,32 @@
 <p><a href="https://arxiv.org/pdf/2010.12597.pdf">https://arxiv.org/pdf/2010.12597.pdf</a></p>
 <p><a href="https://netflixtechblog.com/dblog-a-generic-change-data-capture-framework-69351fb9099b">https://netflixtechblog.com/dblog-a-generic-change-data-capture-framework-69351fb9099b</a></p>
 
-</main>
+    </div>
+    <section class="article-comments">
+      
+<div id="utterances-container"
+     class="utterances-host"
+     data-repo="qiref/qiref.github.io"
+     data-issue-term="pathname"
+     data-label="Comment"
+     data-theme-light="github-light"
+     data-theme-dark="github-dark">
+</div>
 
-  <footer>
-  
-<script src="https://utteranc.es/client.js"
-        repo="qiref/qiref.github.io"
-        issue-term="pathname"
-        label="Comment"
-        theme="github-light"
-        crossorigin="anonymous"
-        async>
-</script>
+    </section>
+  </article>
+</div>
 
-  <script src="/js/main.js" defer></script>
-  
-  
-  <hr/>
-  © powered by <a href="https://gohugo.io/">Hugo</a> &amp; <a href="https://github.com/qiref/hugo-zen">Hugo Zen</a>  2017 &ndash; 2026 | <a href="https://github.com/qiref">Github</a>
-  
-  </footer>
+<footer class="site-footer">
+      <div class="site-footer-inner">
+        <span class="footer-copy">© 2017 – 2026 <a href="/">大道至简</a></span>
+        <span class="footer-links"><a href="/post/">文章</a><span>·</span><a href="/note/">随笔</a><span>·</span><a href="/tags/">标签</a><span>·</span><a href="/about/">关于</a><span>·</span><a href="/index.xml">RSS</a><span>·</span><a href="https://github.com/qiref" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+      </div>
+    </footer>
+
+    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式"}</script>
+    <script src="/js/hugo-zen.js" defer></script>
+    
   </body>
 </html>
 

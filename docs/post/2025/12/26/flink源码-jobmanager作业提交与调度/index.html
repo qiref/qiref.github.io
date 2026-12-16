@@ -1,14 +1,21 @@
 <!DOCTYPE html>
-<html lang="cn-zh">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Flink源码-Jobmanager作业提交与调度 | 大道至简</title>
-    <link rel="stylesheet" href="/css/style.css" />
-    <link rel="stylesheet" href="/css/fonts.css" />
-    <link rel="stylesheet" href="/css/custom.css" />
-    <link rel="stylesheet" href="/css/hugo-zen.css" />
-    <link rel="stylesheet" href="/css/heatmap.css" />
+    <title>Flink源码-Jobmanager作业提交与调度 · 大道至简</title>
+    <meta name="description" content="详细梳理 Flink 中从 Client 提交作业到任务在 TaskManager 上执行的完整流程。 1. 整体流程概览 Client 提交 JobGraph ↓ REST API (JobSubmitHandler) -- 接收 HTTP 请求，解析 JobGraph ↓ …">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('hugo-zen-mode');
+          var mode = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-mode', mode);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/hugo-zen.css">
     
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-PGMJFXZJRT"></script>
     <script>
@@ -19,179 +26,126 @@
     </script>
     
   </head>
-
-  <body>
-    <nav>
-    <ul class="menu">
-      
-      <li><a href="/">Home</a></li>
-      
-      <li><a href="/post/">Posts</a></li>
-      
-      <li><a href="/tags/">Tags</a></li>
-      
-      <li><a href="/about/">About</a></li>
-      
-      <li><a href="/note/">Note</a></li>
-      
-      <li><a href="/index.xml">Subscribe</a></li>
-      
-      
-      <li class="search-container">
-        <button type="button" id="search-trigger" class="search-trigger" aria-label="搜索文章 (⌘K)" title="搜索 (⌘K)">
-          <svg class="search-trigger-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-            <path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path>
-          </svg>
-          <span class="search-trigger-kbd">⌘K</span>
-        </button>
-      </li>
-      
-    </ul>
-    <hr/>
-    </nav>
-
-    
-    <div id="search-modal" class="search-modal" aria-hidden="true" data-search-index="/index.json">
+  <body class="is-single">
+    <div id="search-modal" class="search-modal" aria-hidden="true"
+         data-search-index="/index.json"
+         data-url-home="/"
+         data-url-post="/post/"
+         data-url-note="/note/"
+         data-url-tags="/tags/"
+         data-url-about="/about/">
       <div class="search-backdrop" id="search-backdrop"></div>
-      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索与快捷跳转">
         <div class="search-header">
           <svg class="search-input-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
             <path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path>
           </svg>
-          <input type="text" id="search-input" placeholder="搜索文章标题或内容..." autocomplete="off" spellcheck="false">
+          <input type="text" id="search-input" placeholder="搜索文章标题、标签或正文..." autocomplete="off" spellcheck="false">
           <button type="button" id="search-clear" class="search-clear" aria-label="清空输入" hidden>&times;</button>
           <kbd class="search-esc" id="search-esc-btn" title="关闭 (ESC)">ESC</kbd>
         </div>
         <div id="search-results" class="search-body"></div>
         <div class="search-footer">
           <div class="search-hints">
-            <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
-            <span><kbd>↵</kbd> 打开</span>
-            <span><kbd>ESC</kbd> 关闭</span>
+            <span>↑↓ 选择</span>
+            <span>·</span>
+            <span>↵ 打开</span>
+            <span>·</span>
+            <span>ESC 关闭</span>
           </div>
           <div id="search-count" class="search-count"></div>
         </div>
       </div>
     </div>
-    
 
-<div class="article-meta">
-  <h1 class="article-title">Flink源码-Jobmanager作业提交与调度</h1>
-  <div class="article-info">
-    <time class="article-date" datetime="2025-12-26">2025/12/26</time><span class="meta-sep">·</span>
-    <div class="article-tags">
-      <a class="article-tag" href="/tags/flink">Flink</a>
+<div class="mobile-sticky-bar" id="mobile-sticky-bar" aria-hidden="true">
+  <div class="mobile-sticky-inner">
+    <a href="#article-top" class="mobile-sticky-title" title="返回顶部">Flink源码-Jobmanager作业提交与调度</a>
+    <div class="mobile-sticky-actions">
+      <div class="toc-dropdown-wrap">
+        <button type="button" class="toc-trigger" id="mobile-toc-trigger" aria-expanded="false" aria-controls="mobile-toc-popover">
+          <span class="toc-trigger-label" id="mobile-toc-label">目录</span>
+          <svg class="toc-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M2.5 4.5L6 8l3.5-3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="toc-popover" id="mobile-toc-popover" role="region" aria-label="文章目录">
+          <div class="toc-popover-header">
+            <span>目录</span>
+            <span class="toc-progress-pct" data-progress-pct>0%</span>
+          </div>
+          <div class="toc-popover-body">
+            <nav class="toc-nav" aria-label="文章目录"><ul><li class="toc-item toc-level-2"><a href="#1-%e6%95%b4%e4%bd%93%e6%b5%81%e7%a8%8b%e6%a6%82%e8%a7%88">1. 整体流程概览</a></li><li class="toc-item toc-level-2"><a href="#2-%e6%a0%b8%e5%bf%83%e7%b1%bb%e5%92%8c%e6%96%87%e4%bb%b6%e4%bd%8d%e7%bd%ae">2. 核心类和文件位置</a></li><li class="toc-item toc-level-2"><a href="#3-%e9%98%b6%e6%ae%b5%e4%b8%80client-%e6%8f%90%e4%ba%a4%e4%bd%9c%e4%b8%9a">3. 阶段一：Client 提交作业</a></li><li class="toc-item toc-level-2"><a href="#4-%e9%98%b6%e6%ae%b5%e4%ba%8cleader-%e9%80%89%e4%b8%be%e5%92%8c-jobmaster-%e5%88%9b%e5%bb%ba">4. 阶段二：Leader 选举和 JobMaster 创建</a></li><li class="toc-item toc-level-2"><a href="#5-%e9%98%b6%e6%ae%b5%e4%b8%89jobmaster-%e5%90%af%e5%8a%a8%e5%92%8c%e8%b0%83%e5%ba%a6%e5%99%a8%e5%88%9d%e5%a7%8b%e5%8c%96">5. 阶段三：JobMaster 启动和调度器初始化</a></li><li class="toc-item toc-level-2"><a href="#6-%e9%98%b6%e6%ae%b5%e5%9b%9bjobgraph-%e8%bd%ac%e6%8d%a2%e4%b8%ba-executiongraph">6. 阶段四：JobGraph 转换为 ExecutionGraph</a></li><li class="toc-item toc-level-2"><a href="#7-%e9%98%b6%e6%ae%b5%e4%ba%94%e8%b0%83%e5%ba%a6%e5%99%a8%e5%90%af%e5%8a%a8%e8%b0%83%e5%ba%a6">7. 阶段五：调度器启动调度</a></li><li class="toc-item toc-level-2"><a href="#8-%e9%98%b6%e6%ae%b5%e5%85%ad%e8%b0%83%e5%ba%a6%e7%ad%96%e7%95%a5%e5%86%b3%e5%ae%9a%e8%b0%83%e5%ba%a6%e9%a1%ba%e5%ba%8f">8. 阶段六：调度策略决定调度顺序</a></li><li class="toc-item toc-level-2"><a href="#9-%e9%98%b6%e6%ae%b5%e4%b8%83slot-%e5%88%86%e9%85%8d%e5%92%8c%e4%bb%bb%e5%8a%a1%e9%83%a8%e7%bd%b2">9. 阶段七：Slot 分配和任务部署</a></li><li class="toc-item toc-level-2"><a href="#10-%e9%98%b6%e6%ae%b5%e5%85%abtaskmanager-%e6%89%a7%e8%a1%8c%e4%bb%bb%e5%8a%a1">10. 阶段八：TaskManager 执行任务</a></li><li class="toc-item toc-level-2"><a href="#11-task-%e7%8a%b6%e6%80%81%e6%b5%81%e8%bd%ac">11. Task 状态流转</a></li><li class="toc-item toc-level-2"><a href="#12-%e5%ae%8c%e6%95%b4%e8%b0%83%e7%94%a8%e9%93%be">12. 完整调用链</a></li><li class="toc-item toc-level-2"><a href="#13-%e5%85%b3%e9%94%ae%e6%8e%a5%e5%8f%a3%e5%92%8c%e5%ae%9e%e7%8e%b0">13. 关键接口和实现</a></li><li class="toc-item toc-level-2"><a href="#14-%e8%b0%83%e8%af%95%e6%8c%87%e5%8d%97">14. 调试指南</a></li><li class="toc-item toc-level-2"><a href="#15-%e8%a1%a5%e5%85%85flink-web-ui-rest-api-%e7%9a%84%e5%90%af%e5%8a%a8">15. 补充：Flink Web UI REST API 的启动</a></li></ul></nav>
+          </div>
+        </div>
+      </div>
     </div>
+    <div class="reading-progress-bar" data-progress-bar aria-hidden="true"></div>
   </div>
 </div>
 
+<div class="article-shell" id="article-top">
+  <div class="page-topbar article-topbar">
+    <a class="page-back-link" href="/" aria-label="返回首页" title="返回首页"><svg class="back-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg>
+</a>
+    <div class="page-tools">
+  <button type="button" class="page-tool-btn page-search-btn" data-search-trigger aria-label="站内搜索 (⌘K)" title="搜索与跳转 (⌘K)">
+    <svg class="page-search-icon" width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7.5"/>
+      <path d="M20.5 20.5 16.4 16.4"/>
+    </svg>
+    <span class="page-search-kbd" aria-hidden="true">
+      <svg class="kbd-shortcut-svg" width="26" height="14" viewBox="0 0 38 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.5 5V15a2.5 2.5 0 1 0 2.5-2.5H5a2.5 2.5 0 1 0 2.5 2.5V5a2.5 2.5 0 1 0-2.5 2.5h10a2.5 2.5 0 1 0-2.5-2.5Z"/>
+        <path d="M24.5 2.5V17.5M34.5 2.5L24.5 11.2M27.7 8.4L35 17.5"/>
+      </svg>
+    </span>
+  </button>
+  <button type="button" class="page-tool-btn page-theme-btn" data-theme-toggle aria-label="切换浅色/深色模式" title="切换浅色/深色模式">
+    <svg class="icon-sun" width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</div>
 
-<aside class="toc-sidebar" id="toc-sidebar" aria-label="文章目录">
-  <div class="toc-lines" id="toc-lines" aria-hidden="true"></div>
-  <div class="toc-card" id="toc-card">
-    <nav id="TableOfContents">
-  <ul>
-    <li><a href="#1-整体流程概览">1. 整体流程概览</a></li>
-    <li><a href="#2-核心类和文件位置">2. 核心类和文件位置</a>
-      <ul>
-        <li><a href="#21-作业提交相关">2.1 作业提交相关</a></li>
-        <li><a href="#22-调度核心类">2.2 调度核心类</a></li>
-        <li><a href="#23-执行图相关类">2.3 执行图相关类</a></li>
-        <li><a href="#24-调度策略和部署类">2.4 调度策略和部署类</a></li>
-        <li><a href="#25-taskmanager-相关">2.5 TaskManager 相关</a></li>
-      </ul>
-    </li>
-    <li><a href="#3-阶段一client-提交作业">3. 阶段一：Client 提交作业</a>
-      <ul>
-        <li><a href="#31-rest-请求路由机制">3.1 REST 请求路由机制</a></li>
-        <li><a href="#32-rest-api-入口---jobsubmithandler">3.2 REST API 入口 - JobSubmitHandler</a></li>
-        <li><a href="#33-dispatcher-接收作业">3.3 Dispatcher 接收作业</a></li>
-        <li><a href="#34-启动-jobmanagerrunner">3.4 启动 JobManagerRunner</a></li>
-      </ul>
-    </li>
-    <li><a href="#4-阶段二leader-选举和-jobmaster-创建">4. 阶段二：Leader 选举和 JobMaster 创建</a>
-      <ul>
-        <li><a href="#41-jobmasterserviceleadershiprunner-启动">4.1 JobMasterServiceLeadershipRunner 启动</a></li>
-        <li><a href="#42-获得-leadership">4.2 获得 Leadership</a></li>
-        <li><a href="#43-创建-jobmaster">4.3 创建 JobMaster</a></li>
-      </ul>
-    </li>
-    <li><a href="#5-阶段三jobmaster-启动和调度器初始化">5. 阶段三：JobMaster 启动和调度器初始化</a>
-      <ul>
-        <li><a href="#51-jobmaster-构造函数">5.1 JobMaster 构造函数</a></li>
-        <li><a href="#52-jobmaster-启动">5.2 JobMaster 启动</a></li>
-      </ul>
-    </li>
-    <li><a href="#6-阶段四jobgraph-转换为-executiongraph">6. 阶段四：JobGraph 转换为 ExecutionGraph</a>
-      <ul>
-        <li><a href="#61-转换时机">6.1 转换时机</a></li>
-        <li><a href="#62-executiongraph-构建">6.2 ExecutionGraph 构建</a></li>
-        <li><a href="#63-数据结构转换关系">6.3 数据结构转换关系</a></li>
-      </ul>
-    </li>
-    <li><a href="#7-阶段五调度器启动调度">7. 阶段五：调度器启动调度</a>
-      <ul>
-        <li><a href="#71-触发调度">7.1 触发调度</a></li>
-        <li><a href="#72-schedulerbasestartscheduling">7.2 SchedulerBase.startScheduling()</a></li>
-        <li><a href="#73-defaultschedulerstartschedulinginternal">7.3 DefaultScheduler.startSchedulingInternal()</a></li>
-      </ul>
-    </li>
-    <li><a href="#8-阶段六调度策略决定调度顺序">8. 阶段六：调度策略决定调度顺序</a>
-      <ul>
-        <li><a href="#81-pipelinedregionschedulingstrategy">8.1 PipelinedRegionSchedulingStrategy</a></li>
-        <li><a href="#82-scheduleregion">8.2 ScheduleRegion</a></li>
-      </ul>
-    </li>
-    <li><a href="#9-阶段七slot-分配和任务部署">9. 阶段七：Slot 分配和任务部署</a>
-      <ul>
-        <li><a href="#91-defaultschedulerallocateslotsanddeploy">9.1 DefaultScheduler.allocateSlotsAndDeploy()</a></li>
-        <li><a href="#92-defaultexecutiondeployerallocateslotsanddeploy">9.2 DefaultExecutionDeployer.allocateSlotsAndDeploy()</a></li>
-        <li><a href="#93-executiondeploy---核心部署方法">9.3 Execution.deploy() - 核心部署方法</a></li>
-      </ul>
-    </li>
-    <li><a href="#10-阶段八taskmanager-执行任务">10. 阶段八：TaskManager 执行任务</a>
-      <ul>
-        <li><a href="#100-rpc-调用链taskmanagergateway-到-taskexecutor">10.0 RPC 调用链：TaskManagerGateway 到 TaskExecutor</a></li>
-        <li><a href="#101-taskexecutorsubmittask">10.1 TaskExecutor.submitTask()</a></li>
-        <li><a href="#102-taskrun">10.2 Task.run()</a></li>
-      </ul>
-    </li>
-    <li><a href="#11-task-状态流转">11. Task 状态流转</a>
-      <ul>
-        <li><a href="#111-executionstate-枚举">11.1 ExecutionState 枚举</a></li>
-        <li><a href="#112-状态转换图">11.2 状态转换图</a></li>
-      </ul>
-    </li>
-    <li><a href="#12-完整调用链">12. 完整调用链</a></li>
-    <li><a href="#13-关键接口和实现">13. 关键接口和实现</a>
-      <ul>
-        <li><a href="#131-类图关系">13.1 类图关系</a></li>
-        <li><a href="#132-组件职责">13.2 组件职责</a></li>
-      </ul>
-    </li>
-    <li><a href="#14-调试指南">14. 调试指南</a>
-      <ul>
-        <li><a href="#141-关键断点位置">14.1 关键断点位置</a></li>
-        <li><a href="#142-关键日志">14.2 关键日志</a></li>
-      </ul>
-    </li>
-    <li><a href="#15-补充flink-web-ui-rest-api-的启动">15. 补充：Flink Web UI REST API 的启动</a>
-      <ul>
-        <li><a href="#151-rest-api-启动时机">15.1 REST API 启动时机</a></li>
-        <li><a href="#152-核心源码位置">15.2 核心源码位置</a></li>
-        <li><a href="#153-rest-api-启动流程">15.3 REST API 启动流程</a></li>
-        <li><a href="#154-handler-注册机制">15.4 Handler 注册机制</a></li>
-        <li><a href="#155-关键设计点">15.5 关键设计点</a></li>
-      </ul>
-    </li>
-  </ul>
-</nav>
   </div>
-</aside>
+  <aside class="toc-sidebar" id="toc-sidebar" aria-label="文章导航">
+    <div class="toc-sidebar-inner">
+      <div class="sidebar-sticky-head" id="sidebar-sticky-head">
+        <a href="#article-top" class="sidebar-article-title" title="返回顶部">Flink源码-Jobmanager作业提交与调度</a>
+        <div class="sidebar-progress-row" aria-label="阅读进度">
+          <div class="sidebar-progress-track" aria-hidden="true">
+            <div class="sidebar-progress-fill" data-progress-bar></div>
+          </div>
+          <span class="sidebar-pct" data-progress-pct>0%</span>
+        </div>
+      </div>
 
+      <div class="sidebar-toc-stage" id="sidebar-toc-stage">
+        <div class="toc-piano" id="sidebar-toc-piano" aria-hidden="true">
+          <div class="toc-nav toc-piano-nav"><ul><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#1-%e6%95%b4%e4%bd%93%e6%b5%81%e7%a8%8b%e6%a6%82%e8%a7%88" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#2-%e6%a0%b8%e5%bf%83%e7%b1%bb%e5%92%8c%e6%96%87%e4%bb%b6%e4%bd%8d%e7%bd%ae" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#3-%e9%98%b6%e6%ae%b5%e4%b8%80client-%e6%8f%90%e4%ba%a4%e4%bd%9c%e4%b8%9a" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#4-%e9%98%b6%e6%ae%b5%e4%ba%8cleader-%e9%80%89%e4%b8%be%e5%92%8c-jobmaster-%e5%88%9b%e5%bb%ba" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#5-%e9%98%b6%e6%ae%b5%e4%b8%89jobmaster-%e5%90%af%e5%8a%a8%e5%92%8c%e8%b0%83%e5%ba%a6%e5%99%a8%e5%88%9d%e5%a7%8b%e5%8c%96" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#6-%e9%98%b6%e6%ae%b5%e5%9b%9bjobgraph-%e8%bd%ac%e6%8d%a2%e4%b8%ba-executiongraph" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#7-%e9%98%b6%e6%ae%b5%e4%ba%94%e8%b0%83%e5%ba%a6%e5%99%a8%e5%90%af%e5%8a%a8%e8%b0%83%e5%ba%a6" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#8-%e9%98%b6%e6%ae%b5%e5%85%ad%e8%b0%83%e5%ba%a6%e7%ad%96%e7%95%a5%e5%86%b3%e5%ae%9a%e8%b0%83%e5%ba%a6%e9%a1%ba%e5%ba%8f" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#9-%e9%98%b6%e6%ae%b5%e4%b8%83slot-%e5%88%86%e9%85%8d%e5%92%8c%e4%bb%bb%e5%8a%a1%e9%83%a8%e7%bd%b2" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#10-%e9%98%b6%e6%ae%b5%e5%85%abtaskmanager-%e6%89%a7%e8%a1%8c%e4%bb%bb%e5%8a%a1" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#11-task-%e7%8a%b6%e6%80%81%e6%b5%81%e8%bd%ac" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#12-%e5%ae%8c%e6%95%b4%e8%b0%83%e7%94%a8%e9%93%be" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#13-%e5%85%b3%e9%94%ae%e6%8e%a5%e5%8f%a3%e5%92%8c%e5%ae%9e%e7%8e%b0" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#14-%e8%b0%83%e8%af%95%e6%8c%87%e5%8d%97" tabindex="-1" aria-hidden="true"></a></li><li class="toc-piano-item toc-level-2"><a class="toc-piano-bar" href="#15-%e8%a1%a5%e5%85%85flink-web-ui-rest-api-%e7%9a%84%e5%90%af%e5%8a%a8" tabindex="-1" aria-hidden="true"></a></li></ul></div>
+        </div>
+        <div class="sidebar-toc-nav" id="sidebar-toc-nav">
+          <nav class="toc-nav" aria-label="文章目录"><ul><li class="toc-item toc-level-2"><a href="#1-%e6%95%b4%e4%bd%93%e6%b5%81%e7%a8%8b%e6%a6%82%e8%a7%88">1. 整体流程概览</a></li><li class="toc-item toc-level-2"><a href="#2-%e6%a0%b8%e5%bf%83%e7%b1%bb%e5%92%8c%e6%96%87%e4%bb%b6%e4%bd%8d%e7%bd%ae">2. 核心类和文件位置</a></li><li class="toc-item toc-level-2"><a href="#3-%e9%98%b6%e6%ae%b5%e4%b8%80client-%e6%8f%90%e4%ba%a4%e4%bd%9c%e4%b8%9a">3. 阶段一：Client 提交作业</a></li><li class="toc-item toc-level-2"><a href="#4-%e9%98%b6%e6%ae%b5%e4%ba%8cleader-%e9%80%89%e4%b8%be%e5%92%8c-jobmaster-%e5%88%9b%e5%bb%ba">4. 阶段二：Leader 选举和 JobMaster 创建</a></li><li class="toc-item toc-level-2"><a href="#5-%e9%98%b6%e6%ae%b5%e4%b8%89jobmaster-%e5%90%af%e5%8a%a8%e5%92%8c%e8%b0%83%e5%ba%a6%e5%99%a8%e5%88%9d%e5%a7%8b%e5%8c%96">5. 阶段三：JobMaster 启动和调度器初始化</a></li><li class="toc-item toc-level-2"><a href="#6-%e9%98%b6%e6%ae%b5%e5%9b%9bjobgraph-%e8%bd%ac%e6%8d%a2%e4%b8%ba-executiongraph">6. 阶段四：JobGraph 转换为 ExecutionGraph</a></li><li class="toc-item toc-level-2"><a href="#7-%e9%98%b6%e6%ae%b5%e4%ba%94%e8%b0%83%e5%ba%a6%e5%99%a8%e5%90%af%e5%8a%a8%e8%b0%83%e5%ba%a6">7. 阶段五：调度器启动调度</a></li><li class="toc-item toc-level-2"><a href="#8-%e9%98%b6%e6%ae%b5%e5%85%ad%e8%b0%83%e5%ba%a6%e7%ad%96%e7%95%a5%e5%86%b3%e5%ae%9a%e8%b0%83%e5%ba%a6%e9%a1%ba%e5%ba%8f">8. 阶段六：调度策略决定调度顺序</a></li><li class="toc-item toc-level-2"><a href="#9-%e9%98%b6%e6%ae%b5%e4%b8%83slot-%e5%88%86%e9%85%8d%e5%92%8c%e4%bb%bb%e5%8a%a1%e9%83%a8%e7%bd%b2">9. 阶段七：Slot 分配和任务部署</a></li><li class="toc-item toc-level-2"><a href="#10-%e9%98%b6%e6%ae%b5%e5%85%abtaskmanager-%e6%89%a7%e8%a1%8c%e4%bb%bb%e5%8a%a1">10. 阶段八：TaskManager 执行任务</a></li><li class="toc-item toc-level-2"><a href="#11-task-%e7%8a%b6%e6%80%81%e6%b5%81%e8%bd%ac">11. Task 状态流转</a></li><li class="toc-item toc-level-2"><a href="#12-%e5%ae%8c%e6%95%b4%e8%b0%83%e7%94%a8%e9%93%be">12. 完整调用链</a></li><li class="toc-item toc-level-2"><a href="#13-%e5%85%b3%e9%94%ae%e6%8e%a5%e5%8f%a3%e5%92%8c%e5%ae%9e%e7%8e%b0">13. 关键接口和实现</a></li><li class="toc-item toc-level-2"><a href="#14-%e8%b0%83%e8%af%95%e6%8c%87%e5%8d%97">14. 调试指南</a></li><li class="toc-item toc-level-2"><a href="#15-%e8%a1%a5%e5%85%85flink-web-ui-rest-api-%e7%9a%84%e5%90%af%e5%8a%a8">15. 补充：Flink Web UI REST API 的启动</a></li></ul></nav>
+        </div>
+      </div>
+    </div>
+  </aside>
 
-<main>
-<p>详细梳理 Flink 中从 Client 提交作业到任务在 TaskManager 上执行的完整流程。</p>
+  <article class="editorial-article">
+    <header class="article-hero">
+      <h1 class="article-title">Flink源码-Jobmanager作业提交与调度</h1>
+
+      <div class="article-meta-bar">
+        <time datetime="2025-12-26">2025 年 12 月 26 日</time><span class="meta-sep">·</span>
+        <span>约 11 分钟</span><span class="meta-sep">·</span>
+        <span class="meta-tags">
+          <a class="meta-tag-link" href="/tags/flink">#Flink</a>
+        </span>
+      </div>
+    </header>
+
+    <div class="editorial-content" id="editorial-content">
+      <p>详细梳理 Flink 中从 Client 提交作业到任务在 TaskManager 上执行的完整流程。</p>
 <h2 id="1-整体流程概览">1. 整体流程概览</h2>
 <pre tabindex="0"><code>Client 提交 JobGraph
        ↓
@@ -962,26 +916,32 @@ resourceManagerService.start()             -- 启动 ResourceManager
 <hr>
 <p><em>本文档基于 Flink 1.19 源码分析编写</em></p>
 
-</main>
+    </div>
+    <section class="article-comments">
+      
+<div id="utterances-container"
+     class="utterances-host"
+     data-repo="qiref/qiref.github.io"
+     data-issue-term="pathname"
+     data-label="Comment"
+     data-theme-light="github-light"
+     data-theme-dark="github-dark">
+</div>
 
-  <footer>
-  
-<script src="https://utteranc.es/client.js"
-        repo="qiref/qiref.github.io"
-        issue-term="pathname"
-        label="Comment"
-        theme="github-light"
-        crossorigin="anonymous"
-        async>
-</script>
+    </section>
+  </article>
+</div>
 
-  <script src="/js/main.js" defer></script>
-  
-  
-  <hr/>
-  © powered by <a href="https://gohugo.io/">Hugo</a> &amp; <a href="https://github.com/qiref/hugo-zen">Hugo Zen</a>  2017 &ndash; 2026 | <a href="https://github.com/qiref">Github</a>
-  
-  </footer>
+<footer class="site-footer">
+      <div class="site-footer-inner">
+        <span class="footer-copy">© 2017 – 2026 <a href="/">大道至简</a></span>
+        <span class="footer-links"><a href="/post/">文章</a><span>·</span><a href="/note/">随笔</a><span>·</span><a href="/tags/">标签</a><span>·</span><a href="/about/">关于</a><span>·</span><a href="/index.xml">RSS</a><span>·</span><a href="https://github.com/qiref" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+      </div>
+    </footer>
+
+    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式"}</script>
+    <script src="/js/hugo-zen.js" defer></script>
+    
   </body>
 </html>
 
