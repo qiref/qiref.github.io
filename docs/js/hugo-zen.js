@@ -870,6 +870,9 @@
       modal.setAttribute('aria-hidden', 'false');
       render(input.value);
       input.focus();
+      window.requestAnimationFrame(function () {
+        if (isOpen && document.activeElement !== input) input.focus();
+      });
       loadSearchClient();
     }
 
