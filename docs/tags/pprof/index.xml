@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Pprof on 大道至简</title>
-    <link>https://qiref.github.io/tags/pprof/</link>
-    <description>Recent content in Pprof on 大道至简</description>
-    <generator>Hugo</generator>
-    <language>cn-zh</language>
-    <lastBuildDate>Fri, 23 Feb 2024 15:53:46 +0800</lastBuildDate>
-    <atom:link href="https://qiref.github.io/tags/pprof/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Go ppfof工具使用</title>
-      <link>https://qiref.github.io/post/2024/02/23/go-ppfof%E5%B7%A5%E5%85%B7%E4%BD%BF%E7%94%A8/</link>
-      <pubDate>Fri, 23 Feb 2024 15:53:46 +0800</pubDate>
-      <guid>https://qiref.github.io/post/2024/02/23/go-ppfof%E5%B7%A5%E5%85%B7%E4%BD%BF%E7%94%A8/</guid>
-      <description>pprof pprof 是用于可视化和分析性能分析数据的工具; runtime/pprof：采集程序（非 Server）的运行数据进行分析 net/http/ppro</description>
-    </item>
-  </channel>
+	<channel>
+		<title>Pprof on 大道至简</title>
+		<link>https://qiref.github.io/tags/pprof/</link>
+		<description>Recent content in Pprof on 大道至简</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Fri, 23 Feb 2024 15:53:46 +0800</lastBuildDate>
+		
+			<atom:link href="https://qiref.github.io/tags/pprof/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Go ppfof工具使用</title>
+				<link>https://qiref.github.io/post/2024/02/23/go-ppfof%E5%B7%A5%E5%85%B7%E4%BD%BF%E7%94%A8/</link>
+				<pubDate>Fri, 23 Feb 2024 15:53:46 +0800</pubDate>
+				<guid>https://qiref.github.io/post/2024/02/23/go-ppfof%E5%B7%A5%E5%85%B7%E4%BD%BF%E7%94%A8/</guid>
+				<description>&lt;h2 id=&#34;pprof&#34;&gt;pprof&lt;/h2&gt;&#xA;&lt;p&gt;pprof 是用于可视化和分析性能分析数据的工具;&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;runtime/pprof：采集程序（非 Server）的运行数据进行分析&lt;/li&gt;&#xA;&lt;li&gt;net/http/pprof：采集 HTTP Server 的运行时数据进行分析&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;启用方式&#34;&gt;启用方式&lt;/h2&gt;&#xA;&lt;p&gt;在&lt;code&gt;main&lt;/code&gt;函数之前使用启动, &lt;code&gt;DoProfile(6060)&lt;/code&gt;&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

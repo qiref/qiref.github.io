@@ -1,33 +1,38 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Note on 大道至简</title>
-    <link>https://qiref.github.io/tags/note/</link>
-    <description>Recent content in Note on 大道至简</description>
-    <generator>Hugo</generator>
-    <language>cn-zh</language>
-    <lastBuildDate>Wed, 11 Nov 2026 16:28:22 +0800</lastBuildDate>
-    <atom:link href="https://qiref.github.io/tags/note/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>关于写作</title>
-      <link>https://qiref.github.io/note/2026/11/11/%E5%85%B3%E4%BA%8E%E5%86%99%E4%BD%9C/</link>
-      <pubDate>Wed, 11 Nov 2026 16:28:22 +0800</pubDate>
-      <guid>https://qiref.github.io/note/2026/11/11/%E5%85%B3%E4%BA%8E%E5%86%99%E4%BD%9C/</guid>
-      <description>文字是思想的延伸，但内心世界的丰富，远不是文字能表达得清的； 为什么要写作 起源于表达欲 生而为人，都有表达欲，作为社会化的动物，渴望跟其他人交互</description>
-    </item>
-    <item>
-      <title>龟龟投资策略</title>
-      <link>https://qiref.github.io/note/2025/12/24/%E9%BE%9F%E9%BE%9F%E6%8A%95%E8%B5%84%E7%AD%96%E7%95%A5/</link>
-      <pubDate>Wed, 24 Dec 2025 21:29:30 +0800</pubDate>
-      <guid>https://qiref.github.io/note/2025/12/24/%E9%BE%9F%E9%BE%9F%E6%8A%95%E8%B5%84%E7%AD%96%E7%95%A5/</guid>
-      <description>龟龟投资组合 流动性投资 一年的生活费，用于保障生活中的临时特殊场景 1-2% 的投资标的，短融ETF，国债逆回购，余额宝 现金流投资 当流动性投资已经超过一</description>
-    </item>
-    <item>
-      <title>红楼梦人物关系</title>
-      <link>https://qiref.github.io/note/2025/09/25/%E7%BA%A2%E6%A5%BC%E6%A2%A6%E4%BA%BA%E7%89%A9%E5%85%B3%E7%B3%BB/</link>
-      <pubDate>Thu, 25 Sep 2025 10:24:40 +0800</pubDate>
-      <guid>https://qiref.github.io/note/2025/09/25/%E7%BA%A2%E6%A5%BC%E6%A2%A6%E4%BA%BA%E7%89%A9%E5%85%B3%E7%B3%BB/</guid>
-      <description></description>
-    </item>
-  </channel>
+	<channel>
+		<title>Note on 大道至简</title>
+		<link>https://qiref.github.io/tags/note/</link>
+		<description>Recent content in Note on 大道至简</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Wed, 11 Nov 2026 16:28:22 +0800</lastBuildDate>
+		
+			<atom:link href="https://qiref.github.io/tags/note/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>关于写作</title>
+				<link>https://qiref.github.io/note/2026/11/11/%E5%85%B3%E4%BA%8E%E5%86%99%E4%BD%9C/</link>
+				<pubDate>Wed, 11 Nov 2026 16:28:22 +0800</pubDate>
+				<guid>https://qiref.github.io/note/2026/11/11/%E5%85%B3%E4%BA%8E%E5%86%99%E4%BD%9C/</guid>
+				<description>&lt;p&gt;文字是思想的延伸，但内心世界的丰富，远不是文字能表达得清的；&lt;/p&gt;&#xA;&lt;h2 id=&#34;为什么要写作&#34;&gt;为什么要写作&lt;/h2&gt;&#xA;&lt;h3 id=&#34;起源于表达欲&#34;&gt;起源于表达欲&lt;/h3&gt;&#xA;&lt;p&gt;生而为人，都有表达欲，作为社会化的动物，渴望跟其他人交互，渴望在这个世界留下一些东西，这是人的本能。本质上是跟这个世界建立连接，因为文字表达了思想，思想源于对世界的认知，人类在发明语言时，就是为了跟其他人建立连接，从原始的符号图腾，到现代的各类语言文字，人类的思想跨越时空，文字承载了历史的厚重，并且文字还在向前发展，会有新的词语诞生，但始终都是为了表达。&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>龟龟投资策略</title>
+				<link>https://qiref.github.io/note/2025/12/24/%E9%BE%9F%E9%BE%9F%E6%8A%95%E8%B5%84%E7%AD%96%E7%95%A5/</link>
+				<pubDate>Wed, 24 Dec 2025 21:29:30 +0800</pubDate>
+				<guid>https://qiref.github.io/note/2025/12/24/%E9%BE%9F%E9%BE%9F%E6%8A%95%E8%B5%84%E7%AD%96%E7%95%A5/</guid>
+				<description>&lt;h2 id=&#34;龟龟投资组合&#34;&gt;龟龟投资组合&lt;/h2&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;流动性投资&#xA;一年的生活费，用于保障生活中的临时特殊场景&#xA;1-2% 的投资标的，短融ETF，国债逆回购，余额宝&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;现金流投资&#xA;当流动性投资已经超过一年生活费时，可以将多余的资金用于现金流投资&#xA;投资国企、央企股息率高于3%的企业，不考虑股价波动，只收股息&#xA;当选不到好的投资标的时可选择红利底波 ETF 3200 以下&#xA;当现金流能超过一年生活费的30%时，可考虑进一步的投资策略&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;/ol&gt;</description>
+			</item>
+			<item>
+				<title>红楼梦人物关系</title>
+				<link>https://qiref.github.io/note/2025/09/25/%E7%BA%A2%E6%A5%BC%E6%A2%A6%E4%BA%BA%E7%89%A9%E5%85%B3%E7%B3%BB/</link>
+				<pubDate>Thu, 25 Sep 2025 10:24:40 +0800</pubDate>
+				<guid>https://qiref.github.io/note/2025/09/25/%E7%BA%A2%E6%A5%BC%E6%A2%A6%E4%BA%BA%E7%89%A9%E5%85%B3%E7%B3%BB/</guid>
+				<description>&lt;p&gt;&lt;img src=&#34;https://qiref.github.io/assets/img/%e7%ba%a2%e6%a5%bc%e6%a2%a6%e4%ba%ba%e7%89%a9%e5%85%b3%e7%b3%bb.svg&#34; alt=&#34;&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34; /&gt;&#xA;&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

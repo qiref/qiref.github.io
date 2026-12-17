@@ -1,25 +1,21 @@
 baseurl: "https://qiref.github.io/"
-languageCode: "cn-zh"
-# defaultContentLanguage: "en"
+locale: "zh-CN"
 defaultContentLanguage: "zh"
 title: "大道至简"
 theme: "hugo-zen"
-googleAnalytics: "G-PGMJFXZJRT"
-disqusShortname: ""
 ignoreFiles: ["\\.Rmd$", "\\.Rmarkdown$", "_cache$"]
 
+services:
+  googleAnalytics:
+    id: "G-PGMJFXZJRT"
+
 footnotereturnlinkcontents: "↩"
-#paginate: 10
-#pagination.pagerSize: 10
 enableEmoji: true
 hasCJKLanguage: true
 
 permalinks:
   note: "/note/:year/:month/:day/:slug/"
   post: "/post/:year/:month/:day/:slug/"
-
-outputs:
-  home: ["HTML", "RSS", "JSON"]
 
 sitemap:
   changeFreq: "daily"

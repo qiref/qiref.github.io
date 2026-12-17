@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Flink源码-Jobmanager作业提交与调度 · 大道至简</title>
-    <meta name="description" content="详细梳理 Flink 中从 Client 提交作业到任务在 TaskManager 上执行的完整流程。 1. 整体流程概览 Client 提交 JobGraph ↓ REST API (JobSubmitHandler) -- 接收 HTTP 请求，解析 JobGraph ↓ …">
+    <meta name="description" content="详细梳理 Flink 中从 Client 提交作业到任务在 TaskManager 上执行的完整流程。
+1. 整体流程概览 Client 提交 JobGraph ↓ REST API (JobSubmitHandler) -- 接收 HTTP 请求，解析 JobGraph ↓ …">
     <script>
       (function () {
         try {
@@ -28,7 +29,7 @@
   </head>
   <body class="is-single">
     <div id="search-modal" class="search-modal" aria-hidden="true"
-         data-search-index="/index.json"
+         data-search-client="/_search/client.min.e13003a04110eb02b6a977746a99534be189efe6755363a6b6bba4d6de988553.js"
          data-url-home="/"
          data-url-post="/post/"
          data-url-note="/note/"
@@ -235,8 +236,8 @@ Dispatcher.submitJob()  -- Dispatcher 实现 DispatcherGateway 接口
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="kd">extends</span><span class="w"> </span><span class="n">LeaderRetrievalHandler</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w">
 </span></span></span></code></pre></div><p><strong>LeaderRetrievalHandler 获取 Dispatcher 的核心逻辑：</strong></p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// LeaderRetrievalHandler.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">protected</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">channelRead0</span><span class="p">(</span><span class="n">ChannelHandlerContext</span><span class="w"> </span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">RoutedRequest</span><span class="w"> </span><span class="n">routedRequest</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">protected</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">channelRead0</span><span class="p">(</span><span class="n">ChannelHandlerContext</span><span class="w"> </span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">RoutedRequest</span><span class="w"> </span><span class="n">routedRequest</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 通过 GatewayRetriever 获取当前 Leader（Dispatcher）</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">OptionalConsumer</span><span class="o">&lt;?</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">optLeaderConsumer</span><span class="w"> </span><span class="o">=</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">OptionalConsumer</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="n">leaderRetriever</span><span class="p">.</span><span class="na">getNow</span><span class="p">());</span><span class="w">
@@ -245,7 +246,7 @@ Dispatcher.submitJob()  -- Dispatcher 实现 DispatcherGateway 接口
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c1">// gateway 就是 DispatcherGateway，指向当前 Leader Dispatcher</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">respondAsLeader</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">routedRequest</span><span class="p">,</span><span class="w"> </span><span class="n">gateway</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">});</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><p><strong>GatewayRetriever 的作用：</strong></p>
 <ul>
 <li><code>GatewayRetriever&lt;DispatcherGateway&gt;</code> 负责追踪 Dispatcher Leader</li>
@@ -254,8 +255,8 @@ Dispatcher.submitJob()  -- Dispatcher 实现 DispatcherGateway 接口
 </ul>
 <h3 id="32-rest-api-入口---jobsubmithandler">3.2 REST API 入口 - JobSubmitHandler</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// JobSubmitHandler.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">protected</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">JobSubmitResponseBody</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">handleRequest</span><span class="p">(</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">protected</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">JobSubmitResponseBody</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">handleRequest</span><span class="p">(</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">HandlerRequest</span><span class="o">&lt;</span><span class="n">JobSubmitRequestBody</span><span class="o">&gt;</span><span class="w"> </span><span class="n">request</span><span class="p">,</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">DispatcherGateway</span><span class="w"> </span><span class="n">gateway</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// gateway 由 LeaderRetrievalHandler 传入</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
@@ -277,11 +278,11 @@ Dispatcher.submitJob()  -- Dispatcher 实现 DispatcherGateway 接口
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">jobSubmissionFuture</span><span class="p">.</span><span class="na">thenCombine</span><span class="p">(</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">jobGraphFuture</span><span class="p">,</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="p">(</span><span class="n">ack</span><span class="p">,</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">JobSubmitResponseBody</span><span class="p">(</span><span class="s">&#34;/jobs/&#34;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">.</span><span class="na">getJobID</span><span class="p">()));</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="33-dispatcher-接收作业">3.3 Dispatcher 接收作业</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// Dispatcher.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">Acknowledge</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">submitJob</span><span class="p">(</span><span class="n">JobGraph</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">,</span><span class="w"> </span><span class="n">Time</span><span class="w"> </span><span class="n">timeout</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">Acknowledge</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">submitJob</span><span class="p">(</span><span class="n">JobGraph</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">,</span><span class="w"> </span><span class="n">Time</span><span class="w"> </span><span class="n">timeout</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">final</span><span class="w"> </span><span class="n">JobID</span><span class="w"> </span><span class="n">jobID</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">.</span><span class="na">getJobID</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">log</span><span class="p">.</span><span class="na">info</span><span class="p">(</span><span class="s">&#34;Received JobGraph submission &#39;{}&#39; ({}).&#34;</span><span class="p">,</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">.</span><span class="na">getName</span><span class="p">(),</span><span class="w"> </span><span class="n">jobID</span><span class="p">);</span><span class="w">
@@ -294,19 +295,19 @@ Dispatcher.submitJob()  -- Dispatcher 实现 DispatcherGateway 接口
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 内部提交作业</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">internalSubmitJob</span><span class="p">(</span><span class="n">jobGraph</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">private</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">Acknowledge</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">internalSubmitJob</span><span class="p">(</span><span class="n">JobGraph</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">private</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">Acknowledge</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">internalSubmitJob</span><span class="p">(</span><span class="n">JobGraph</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">log</span><span class="p">.</span><span class="na">info</span><span class="p">(</span><span class="s">&#34;Submitting job &#39;{}&#39; ({}).&#34;</span><span class="p">,</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">.</span><span class="na">getName</span><span class="p">(),</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">.</span><span class="na">getJobID</span><span class="p">());</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 持久化并运行作业</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">waitForTerminatingJob</span><span class="p">(</span><span class="n">jobGraph</span><span class="p">.</span><span class="na">getJobID</span><span class="p">(),</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">,</span><span class="w"> </span><span class="k">this</span><span class="p">::</span><span class="n">persistAndRunJob</span><span class="p">)</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="p">.</span><span class="na">handle</span><span class="p">((</span><span class="n">ignored</span><span class="p">,</span><span class="w"> </span><span class="n">throwable</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">handleTermination</span><span class="p">(</span><span class="n">jobGraph</span><span class="p">.</span><span class="na">getJobID</span><span class="p">(),</span><span class="w"> </span><span class="n">throwable</span><span class="p">))</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="p">.</span><span class="na">thenCompose</span><span class="p">(</span><span class="n">Function</span><span class="p">.</span><span class="na">identity</span><span class="p">());</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="34-启动-jobmanagerrunner">3.4 启动 JobManagerRunner</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// Dispatcher.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">runJob</span><span class="p">(</span><span class="n">JobManagerRunner</span><span class="w"> </span><span class="n">jobManagerRunner</span><span class="p">,</span><span class="w"> </span><span class="n">ExecutionType</span><span class="w"> </span><span class="n">executionType</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">runJob</span><span class="p">(</span><span class="n">JobManagerRunner</span><span class="w"> </span><span class="n">jobManagerRunner</span><span class="p">,</span><span class="w"> </span><span class="n">ExecutionType</span><span class="w"> </span><span class="n">executionType</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 启动 JobManagerRunner</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">jobManagerRunner</span><span class="p">.</span><span class="na">start</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">jobManagerRunnerRegistry</span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">jobManagerRunner</span><span class="p">);</span><span class="w">
@@ -327,35 +328,35 @@ Dispatcher.submitJob()  -- Dispatcher 实现 DispatcherGateway 接口
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 3. 清理作业</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">cleanupJobStateFuture</span><span class="p">.</span><span class="na">thenCompose</span><span class="p">(</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">cleanupJobState</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">removeJob</span><span class="p">(</span><span class="n">jobId</span><span class="p">,</span><span class="w"> </span><span class="n">cleanupJobState</span><span class="p">));</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><hr>
 <h2 id="4-阶段二leader-选举和-jobmaster-创建">4. 阶段二：Leader 选举和 JobMaster 创建</h2>
 <h3 id="41-jobmasterserviceleadershiprunner-启动">4.1 JobMasterServiceLeadershipRunner 启动</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// JobMasterServiceLeadershipRunner.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">start</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">start</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">LOG</span><span class="p">.</span><span class="na">debug</span><span class="p">(</span><span class="s">&#34;Start leadership runner for job {}.&#34;</span><span class="p">,</span><span class="w"> </span><span class="n">getJobID</span><span class="p">());</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 启动 Leader 选举</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">leaderElection</span><span class="p">.</span><span class="na">startLeaderElection</span><span class="p">(</span><span class="k">this</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="42-获得-leadership">4.2 获得 Leadership</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// JobMasterServiceLeadershipRunner.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">grantLeadership</span><span class="p">(</span><span class="n">UUID</span><span class="w"> </span><span class="n">leaderSessionID</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">grantLeadership</span><span class="p">(</span><span class="n">UUID</span><span class="w"> </span><span class="n">leaderSessionID</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">runIfStateRunning</span><span class="p">(</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">startJobMasterServiceProcessAsync</span><span class="p">(</span><span class="n">leaderSessionID</span><span class="p">),</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="s">&#34;starting a new JobMasterServiceProcess&#34;</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">createNewJobMasterServiceProcess</span><span class="p">(</span><span class="n">UUID</span><span class="w"> </span><span class="n">leaderSessionId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">createNewJobMasterServiceProcess</span><span class="p">(</span><span class="n">UUID</span><span class="w"> </span><span class="n">leaderSessionId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">LOG</span><span class="p">.</span><span class="na">info</span><span class="p">(</span><span class="s">&#34;Creating new JobMasterServiceProcess for job {}&#34;</span><span class="p">,</span><span class="w"> </span><span class="n">getJobID</span><span class="p">());</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 创建 JobMasterServiceProcess（内部会创建 JobMaster）</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">jobMasterServiceProcess</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">jobMasterServiceProcessFactory</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">leaderSessionId</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="43-创建-jobmaster">4.3 创建 JobMaster</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// DefaultJobMasterServiceProcess.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="nf">DefaultJobMasterServiceProcess</span><span class="p">(...)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="nf">DefaultJobMasterServiceProcess</span><span class="p">(...)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 异步创建 JobMasterService（即 JobMaster）</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">jobMasterServiceFuture</span><span class="w"> </span><span class="o">=</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">jobMasterServiceFactory</span><span class="p">.</span><span class="na">createJobMasterService</span><span class="p">(</span><span class="n">leaderSessionId</span><span class="p">,</span><span class="w"> </span><span class="k">this</span><span class="p">);</span><span class="w">
@@ -368,12 +369,12 @@ Dispatcher.submitJob()  -- Dispatcher 实现 DispatcherGateway 接口
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">registerJobMasterServiceFutures</span><span class="p">(</span><span class="n">jobMasterService</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">});</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><hr>
 <h2 id="5-阶段三jobmaster-启动和调度器初始化">5. 阶段三：JobMaster 启动和调度器初始化</h2>
 <h3 id="51-jobmaster-构造函数">5.1 JobMaster 构造函数</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// JobMaster.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="nf">JobMaster</span><span class="p">(...)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="nf">JobMaster</span><span class="p">(...)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// ... 初始化各种服务 ...</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 创建调度器（核心！）</span><span class="w">
@@ -382,19 +383,19 @@ Dispatcher.submitJob()  -- Dispatcher 实现 DispatcherGateway 接口
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">executionDeploymentTracker</span><span class="p">,</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">jobManagerJobMetricGroup</span><span class="p">,</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">jobStatusListener</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="52-jobmaster-启动">5.2 JobMaster 启动</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// JobMaster.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">protected</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onStart</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">protected</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onStart</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">startJobExecution</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">handleJobMasterError</span><span class="p">(</span><span class="n">e</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">startJobExecution</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">startJobExecution</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 验证 JobMaster 正在运行</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">validateRunsInMainThread</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
@@ -407,13 +408,13 @@ Dispatcher.submitJob()  -- Dispatcher 实现 DispatcherGateway 接口
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 4. 开始调度！</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">startScheduling</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><hr>
 <h2 id="6-阶段四jobgraph-转换为-executiongraph">6. 阶段四：JobGraph 转换为 ExecutionGraph</h2>
 <h3 id="61-转换时机">6.1 转换时机</h3>
 <p>在 <code>SchedulerBase</code> 构造函数中，JobGraph 被转换为 ExecutionGraph：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// SchedulerBase.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="nf">SchedulerBase</span><span class="p">(...)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="nf">SchedulerBase</span><span class="p">(...)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 创建并恢复 ExecutionGraph</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">executionGraph</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">createAndRestoreExecutionGraph</span><span class="p">(</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">completedCheckpointStore</span><span class="p">,</span><span class="w">
@@ -423,10 +424,10 @@ Dispatcher.submitJob()  -- Dispatcher 实现 DispatcherGateway 接口
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">mainThreadExecutor</span><span class="p">,</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">jobStatusListener</span><span class="p">,</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">vertexParallelismStore</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="62-executiongraph-构建">6.2 ExecutionGraph 构建</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// DefaultExecutionGraphBuilder.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">DefaultExecutionGraph</span><span class="w"> </span><span class="nf">buildGraph</span><span class="p">(</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">DefaultExecutionGraph</span><span class="w"> </span><span class="nf">buildGraph</span><span class="p">(</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">JobGraph</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">,</span><span class="w"> </span><span class="p">...)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 创建 JobInformation</span><span class="w">
@@ -444,7 +445,7 @@ Dispatcher.submitJob()  -- Dispatcher 实现 DispatcherGateway 接口
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">executionGraph</span><span class="p">.</span><span class="na">attachJobGraph</span><span class="p">(</span><span class="n">sortedTopology</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">executionGraph</span><span class="p">;</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="63-数据结构转换关系">6.3 数据结构转换关系</h3>
 <pre tabindex="0"><code>JobGraph (用户提交)              ExecutionGraph (运行时)
 ─────────────────              ────────────────────
@@ -462,13 +463,13 @@ JobEdge (数据交换)       ──►   IntermediateResult
 <h2 id="7-阶段五调度器启动调度">7. 阶段五：调度器启动调度</h2>
 <h3 id="71-触发调度">7.1 触发调度</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// JobMaster.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">startScheduling</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">startScheduling</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">schedulerNG</span><span class="p">.</span><span class="na">startScheduling</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="72-schedulerbasestartscheduling">7.2 SchedulerBase.startScheduling()</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// SchedulerBase.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">startScheduling</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">startScheduling</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">mainThreadExecutor</span><span class="p">.</span><span class="na">assertRunningInMainThread</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 注册作业指标</span><span class="w">
@@ -479,11 +480,11 @@ JobEdge (数据交换)       ──►   IntermediateResult
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 3. 调用子类实现的调度方法</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">startSchedulingInternal</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="73-defaultschedulerstartschedulinginternal">7.3 DefaultScheduler.startSchedulingInternal()</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// DefaultScheduler.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">protected</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">startSchedulingInternal</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">protected</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">startSchedulingInternal</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">log</span><span class="p">.</span><span class="na">info</span><span class="p">(</span><span class="s">&#34;Starting scheduling with scheduling strategy [{}]&#34;</span><span class="p">,</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">schedulingStrategy</span><span class="p">.</span><span class="na">getClass</span><span class="p">().</span><span class="na">getName</span><span class="p">());</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
@@ -492,14 +493,14 @@ JobEdge (数据交换)       ──►   IntermediateResult
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 调用调度策略开始调度</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">schedulingStrategy</span><span class="p">.</span><span class="na">startScheduling</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><hr>
 <h2 id="8-阶段六调度策略决定调度顺序">8. 阶段六：调度策略决定调度顺序</h2>
 <h3 id="81-pipelinedregionschedulingstrategy">8.1 PipelinedRegionSchedulingStrategy</h3>
 <p>这是 Flink 默认的调度策略，基于流水线区域（Pipelined Region）进行调度。</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// PipelinedRegionSchedulingStrategy.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">startScheduling</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">startScheduling</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 找出所有源头区域</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">final</span><span class="w"> </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">SchedulingPipelinedRegion</span><span class="o">&gt;</span><span class="w"> </span><span class="n">sourceRegions</span><span class="w"> </span><span class="o">=</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">IterableUtils</span><span class="p">.</span><span class="na">toStream</span><span class="p">(</span><span class="n">schedulingTopology</span><span class="p">.</span><span class="na">getAllPipelinedRegions</span><span class="p">())</span><span class="w">
@@ -508,10 +509,10 @@ JobEdge (数据交换)       ──►   IntermediateResult
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 调度这些源头区域</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">maybeScheduleRegions</span><span class="p">(</span><span class="n">sourceRegions</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="82-scheduleregion">8.2 ScheduleRegion</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// PipelinedRegionSchedulingStrategy.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">scheduleRegion</span><span class="p">(</span><span class="kd">final</span><span class="w"> </span><span class="n">SchedulingPipelinedRegion</span><span class="w"> </span><span class="n">region</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">scheduleRegion</span><span class="p">(</span><span class="kd">final</span><span class="w"> </span><span class="n">SchedulingPipelinedRegion</span><span class="w"> </span><span class="n">region</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 检查区域内所有顶点都处于 CREATED 状态</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">checkState</span><span class="p">(</span><span class="n">areRegionVerticesAllInCreatedState</span><span class="p">(</span><span class="n">region</span><span class="p">));</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
@@ -521,13 +522,13 @@ JobEdge (数据交换)       ──►   IntermediateResult
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 3. 调用 SchedulerOperations 分配 Slot 并部署</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">schedulerOperations</span><span class="p">.</span><span class="na">allocateSlotsAndDeploy</span><span class="p">(</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">regionVerticesSorted</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">region</span><span class="p">));</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><hr>
 <h2 id="9-阶段七slot-分配和任务部署">9. 阶段七：Slot 分配和任务部署</h2>
 <h3 id="91-defaultschedulerallocateslotsanddeploy">9.1 DefaultScheduler.allocateSlotsAndDeploy()</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// DefaultScheduler.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">allocateSlotsAndDeploy</span><span class="p">(</span><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">ExecutionVertexID</span><span class="o">&gt;</span><span class="w"> </span><span class="n">verticesToDeploy</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">allocateSlotsAndDeploy</span><span class="p">(</span><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">ExecutionVertexID</span><span class="o">&gt;</span><span class="w"> </span><span class="n">verticesToDeploy</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 记录顶点版本</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">final</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">ExecutionVertexID</span><span class="p">,</span><span class="w"> </span><span class="n">ExecutionVertexVersion</span><span class="o">&gt;</span><span class="w"> </span><span class="n">requiredVersionByVertex</span><span class="w"> </span><span class="o">=</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">executionVertexVersioner</span><span class="p">.</span><span class="na">recordVertexModifications</span><span class="p">(</span><span class="n">verticesToDeploy</span><span class="p">);</span><span class="w">
@@ -540,11 +541,11 @@ JobEdge (数据交换)       ──►   IntermediateResult
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 3. 调用 ExecutionDeployer 进行部署</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">executionDeployer</span><span class="p">.</span><span class="na">allocateSlotsAndDeploy</span><span class="p">(</span><span class="n">executionsToDeploy</span><span class="p">,</span><span class="w"> </span><span class="n">requiredVersionByVertex</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="92-defaultexecutiondeployerallocateslotsanddeploy">9.2 DefaultExecutionDeployer.allocateSlotsAndDeploy()</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// DefaultExecutionDeployer.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">allocateSlotsAndDeploy</span><span class="p">(</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">allocateSlotsAndDeploy</span><span class="p">(</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Execution</span><span class="o">&gt;</span><span class="w"> </span><span class="n">executionsToDeploy</span><span class="p">,</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="kd">final</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">ExecutionVertexID</span><span class="p">,</span><span class="w"> </span><span class="n">ExecutionVertexVersion</span><span class="o">&gt;</span><span class="w"> </span><span class="n">requiredVersionByVertex</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
@@ -564,10 +565,10 @@ JobEdge (数据交换)       ──►   IntermediateResult
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 5. 等待所有 Slot 分配完成，然后部署</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">waitForAllSlotsAndDeploy</span><span class="p">(</span><span class="n">deploymentHandles</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="93-executiondeploy---核心部署方法">9.3 Execution.deploy() - 核心部署方法</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// Execution.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">deploy</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">JobException</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">deploy</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">JobException</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 获取分配的 Slot</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">final</span><span class="w"> </span><span class="n">LogicalSlot</span><span class="w"> </span><span class="n">slot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">assignedResource</span><span class="p">;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
@@ -597,7 +598,7 @@ JobEdge (数据交换)       ──►   IntermediateResult
 </span></span></span><span class="line"><span class="cl"><span class="w">                </span><span class="n">markFailed</span><span class="p">(</span><span class="n">failure</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="p">},</span><span class="w"> </span><span class="n">jobMasterMainThreadExecutor</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><hr>
 <h2 id="10-阶段八taskmanager-执行任务">10. 阶段八：TaskManager 执行任务</h2>
 <h3 id="100-rpc-调用链taskmanagergateway-到-taskexecutor">10.0 RPC 调用链：TaskManagerGateway 到 TaskExecutor</h3>
@@ -621,7 +622,7 @@ TaskExecutorGateway (RPC 接口)   -- Flink RPC 定义的远程接口
 TaskExecutor                    -- TaskManager 主类，实现 TaskExecutorGateway
 </code></pre><p><strong>RpcTaskManagerGateway 核心代码：</strong></p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// RpcTaskManagerGateway.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">RpcTaskManagerGateway</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">TaskManagerGateway</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">RpcTaskManagerGateway</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">TaskManagerGateway</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">TaskExecutorGateway</span><span class="w"> </span><span class="n">taskExecutorGateway</span><span class="p">;</span><span class="w">  </span><span class="c1">// RPC 代理</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">JobMasterId</span><span class="w"> </span><span class="n">jobMasterId</span><span class="p">;</span><span class="w">
@@ -631,11 +632,11 @@ TaskExecutor                    -- TaskManager 主类，实现 TaskExecutorGatew
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c1">// 委托给 TaskExecutorGateway，这是一个 RPC 调用</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">taskExecutorGateway</span><span class="p">.</span><span class="na">submitTask</span><span class="p">(</span><span class="n">tdd</span><span class="p">,</span><span class="w"> </span><span class="n">jobMasterId</span><span class="p">,</span><span class="w"> </span><span class="n">timeout</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="101-taskexecutorsubmittask">10.1 TaskExecutor.submitTask()</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// TaskExecutor.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">Acknowledge</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">submitTask</span><span class="p">(</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">Acknowledge</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">submitTask</span><span class="p">(</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">TaskDeploymentDescriptor</span><span class="w"> </span><span class="n">tdd</span><span class="p">,</span><span class="w"> </span><span class="n">JobMasterId</span><span class="w"> </span><span class="n">jobMasterId</span><span class="p">,</span><span class="w"> </span><span class="n">Time</span><span class="w"> </span><span class="n">timeout</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 创建 Task 对象</span><span class="w">
@@ -653,11 +654,11 @@ TaskExecutor                    -- TaskManager 主类，实现 TaskExecutorGatew
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">task</span><span class="p">.</span><span class="na">startTaskThread</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="p">.</span><span class="na">completedFuture</span><span class="p">(</span><span class="n">Acknowledge</span><span class="p">.</span><span class="na">get</span><span class="p">());</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="102-taskrun">10.2 Task.run()</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// Task.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">run</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">run</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c1">// 1. 切换状态：DEPLOYING -&gt; RUNNING</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">transitionState</span><span class="p">(</span><span class="n">ExecutionState</span><span class="p">.</span><span class="na">DEPLOYING</span><span class="p">,</span><span class="w"> </span><span class="n">ExecutionState</span><span class="p">.</span><span class="na">RUNNING</span><span class="p">);</span><span class="w">
@@ -675,12 +676,12 @@ TaskExecutor                    -- TaskManager 主类，实现 TaskExecutorGatew
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Throwable</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">transitionState</span><span class="p">(</span><span class="n">ExecutionState</span><span class="p">.</span><span class="na">RUNNING</span><span class="p">,</span><span class="w"> </span><span class="n">ExecutionState</span><span class="p">.</span><span class="na">FAILED</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><hr>
 <h2 id="11-task-状态流转">11. Task 状态流转</h2>
 <h3 id="111-executionstate-枚举">11.1 ExecutionState 枚举</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// ExecutionState.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">enum</span><span class="w"> </span><span class="n">ExecutionState</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">enum</span><span class="w"> </span><span class="n">ExecutionState</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">CREATED</span><span class="p">,</span><span class="w">       </span><span class="c1">// 初始状态</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">SCHEDULED</span><span class="p">,</span><span class="w">     </span><span class="c1">// 已调度，等待 Slot</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">DEPLOYING</span><span class="p">,</span><span class="w">     </span><span class="c1">// 正在部署到 TaskManager</span><span class="w">
@@ -691,7 +692,7 @@ TaskExecutor                    -- TaskManager 主类，实现 TaskExecutorGatew
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">CANCELED</span><span class="p">,</span><span class="w">      </span><span class="c1">// 已取消</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">FAILED</span><span class="p">,</span><span class="w">        </span><span class="c1">// 失败</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">RECONCILING</span><span class="p">;</span><span class="w">   </span><span class="c1">// 协调中</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="112-状态转换图">11.2 状态转换图</h3>
 <pre tabindex="0"><code>CREATED                  -- 初始状态
     ↓ allocateSlotsAndDeploy()
@@ -847,7 +848,7 @@ resourceManagerService.start()             -- 启动 ResourceManager
 </ul>
 <h3 id="153-rest-api-启动流程">15.3 REST API 启动流程</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// DefaultDispatcherResourceManagerComponentFactory.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="n">DispatcherResourceManagerComponent</span><span class="w"> </span><span class="nf">create</span><span class="p">(...)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="n">DispatcherResourceManagerComponent</span><span class="w"> </span><span class="nf">create</span><span class="p">(...)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 创建 GatewayRetriever（用于获取 Dispatcher Leader）</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">final</span><span class="w"> </span><span class="n">LeaderGatewayRetriever</span><span class="o">&lt;</span><span class="n">DispatcherGateway</span><span class="o">&gt;</span><span class="w"> </span><span class="n">dispatcherGatewayRetriever</span><span class="w"> </span><span class="o">=</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="k">new</span><span class="w"> </span><span class="n">RpcGatewayRetriever</span><span class="o">&lt;&gt;</span><span class="p">(...);</span><span class="w">
@@ -866,12 +867,12 @@ resourceManagerService.start()             -- 启动 ResourceManager
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 4. 之后才启动 Dispatcher 和 ResourceManager</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">dispatcherRunner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dispatcherRunnerFactory</span><span class="p">.</span><span class="na">createDispatcherRunner</span><span class="p">(...);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">resourceManagerService</span><span class="p">.</span><span class="na">start</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="154-handler-注册机制">15.4 Handler 注册机制</h3>
 <p><code>WebMonitorEndpoint.initializeHandlers()</code> 中注册所有 REST Handler：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// WebMonitorEndpoint.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">protected</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Tuple2</span><span class="o">&lt;</span><span class="n">RestHandlerSpecification</span><span class="p">,</span><span class="w"> </span><span class="n">ChannelInboundHandler</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="nf">initializeHandlers</span><span class="p">(...)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">protected</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Tuple2</span><span class="o">&lt;</span><span class="n">RestHandlerSpecification</span><span class="p">,</span><span class="w"> </span><span class="n">ChannelInboundHandler</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="nf">initializeHandlers</span><span class="p">(...)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">ArrayList</span><span class="o">&lt;</span><span class="n">Tuple2</span><span class="o">&lt;</span><span class="n">RestHandlerSpecification</span><span class="p">,</span><span class="w"> </span><span class="n">ChannelInboundHandler</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">handlers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 集群概览</span><span class="w">
@@ -893,11 +894,11 @@ resourceManagerService.start()             -- 启动 ResourceManager
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// ... 更多 Handler</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">handlers</span><span class="p">;</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><p><code>DispatcherRestEndpoint</code> 继承 <code>WebMonitorEndpoint</code>，额外添加 <code>JobSubmitHandler</code>：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// DispatcherRestEndpoint.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="nd">@Override</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">protected</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Tuple2</span><span class="o">&lt;</span><span class="n">RestHandlerSpecification</span><span class="p">,</span><span class="w"> </span><span class="n">ChannelInboundHandler</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="nf">initializeHandlers</span><span class="p">(...)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nd">@Override</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">protected</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Tuple2</span><span class="o">&lt;</span><span class="n">RestHandlerSpecification</span><span class="p">,</span><span class="w"> </span><span class="n">ChannelInboundHandler</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="nf">initializeHandlers</span><span class="p">(...)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Tuple2</span><span class="o">&lt;</span><span class="n">RestHandlerSpecification</span><span class="p">,</span><span class="w"> </span><span class="n">ChannelInboundHandler</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">handlers</span><span class="w"> </span><span class="o">=</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="kd">super</span><span class="p">.</span><span class="na">initializeHandlers</span><span class="p">(</span><span class="n">localAddressFuture</span><span class="p">);</span><span class="w">  </span><span class="c1">// 继承父类 Handler</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
@@ -906,7 +907,7 @@ resourceManagerService.start()             -- 启动 ResourceManager
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">handlers</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">Tuple2</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="n">jobSubmitHandler</span><span class="p">.</span><span class="na">getMessageHeaders</span><span class="p">(),</span><span class="w"> </span><span class="n">jobSubmitHandler</span><span class="p">));</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">handlers</span><span class="p">;</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="155-关键设计点">15.5 关键设计点</h3>
 <ul>
 <li><strong>REST API 与 JobMaster 解耦</strong> - REST Server 在集群级别运行，不依赖具体作业</li>
@@ -939,7 +940,7 @@ resourceManagerService.start()             -- 启动 ResourceManager
       </div>
     </footer>
 
-    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式"}</script>
+    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","recentPosts":[{"date":"2026/11/11","summary":"文字是思想的延伸，但内心世界的丰富，远不是文字能表达得清的； 为什么要写作 起源于表达欲 生而为人，都有表达欲，作为社会化的动物，渴望跟其他人交互，渴望在这个世界留下一些东西，这是人的本能。本质上是跟这个世界建立连接，因 …","tag":"note","title":"关于写作","url":"/note/2026/11/11/%E5%85%B3%E4%BA%8E%E5%86%99%E4%BD%9C/"},{"date":"2026/10/21","summary":"用{理论}解释{现象} 问题 {一句话写出要解释的问题} 1. 理论与前提 采用**{理论}**。 其前提是**{前提}**：{前提内容} {前提的争议} 2. 核心概念 {概念}：{定义} {概念}：{定义} 3. 机 …","tag":"journal","title":"理论解释问题模板","url":"/note/2026/10/21/%E7%90%86%E8%AE%BA%E8%A7%A3%E9%87%8A%E9%97%AE%E9%A2%98%E6%A8%A1%E6%9D%BF/"},{"date":"2026/10/21","summary":"问题 为什么近几十年许多国家贫富差距在拉大？ 1. 理论与前提 采用马克思的剩余价值理论。 其前提是劳动价值论：商品的价值由生产它所需的社会必要劳动时间决定，资本本身不创造新价值。","tag":"journal","title":"剩余价值理论解释贫富差距问题","url":"/note/2026/10/21/%E5%89%A9%E4%BD%99%E4%BB%B7%E5%80%BC%E7%90%86%E8%AE%BA%E8%A7%A3%E9%87%8A%E8%B4%AB%E5%AF%8C%E5%B7%AE%E8%B7%9D%E9%97%AE%E9%A2%98/"},{"date":"2026/01/05","summary":"本文档详细梳理 Flink 中的 RPC（远程过程调用）体系架构，包括 RPC 系统的初始化流程、核心类关系以及各组件之间的通信模式。 1. 整体架构概览 Flink 的 RPC 体系基于 Apache Pekko (原 …","tag":"Flink","title":"Flink源码-RPC体系","url":"/post/2026/01/05/flink%E6%BA%90%E7%A0%81-rpc%E4%BD%93%E7%B3%BB/"},{"date":"2025/12/26","summary":"详细梳理 Flink 中从 Client 提交作业到任务在 TaskManager 上执行的完整流程。 1. 整体流程概览 Client 提交 JobGraph ↓ REST API (JobSubmitHandler) …","tag":"Flink","title":"Flink源码-Jobmanager作业提交与调度","url":"/post/2025/12/26/flink%E6%BA%90%E7%A0%81-jobmanager%E4%BD%9C%E4%B8%9A%E6%8F%90%E4%BA%A4%E4%B8%8E%E8%B0%83%E5%BA%A6/"}],"searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式","totalPosts":83}</script>
     <script src="/js/hugo-zen.js" defer></script>
     
   </body>

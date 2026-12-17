@@ -4,7 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Flink源码学习指南 · 大道至简</title>
-    <meta name="description" content="从 Flink 的整体架构开始，建立全局视野，再深入源码细节。 Flink 整体架构概览 三层架构模型 Flink 采用经典的主从架构，分为三层： Client Layer（客户端层） Clie">
+    <meta name="description" content="从 Flink 的整体架构开始，建立全局视野，再深入源码细节。
+Flink 整体架构概览 三层架构模型 Flink 采用经典的主从架构，分为三层：
+Client Layer（客户端层）
+Client：用户程序入口 JobGraph Generation：将用户代码转换为 JobGraph Job Submission： …">
     <script>
       (function () {
         try {
@@ -28,7 +31,7 @@
   </head>
   <body class="is-single">
     <div id="search-modal" class="search-modal" aria-hidden="true"
-         data-search-index="/index.json"
+         data-search-client="/_search/client.min.e13003a04110eb02b6a977746a99534be189efe6755363a6b6bba4d6de988553.js"
          data-url-home="/"
          data-url-post="/post/"
          data-url-note="/note/"
@@ -180,9 +183,9 @@
 <h3 id="作业执行流程">作业执行流程</h3>
 <p>以一个简单的 FileSinkDemo 为例：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="n">StreamExecutionEnvironment</span><span class="w"> </span><span class="n">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StreamExecutionEnvironment</span><span class="p">.</span><span class="na">createLocalEnvironmentWithWebUI</span><span class="p">(</span><span class="n">conf</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="n">DataStream</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">env</span><span class="p">.</span><span class="na">fromData</span><span class="p">(</span><span class="s">&#34;hello&#34;</span><span class="p">,</span><span class="w"> </span><span class="s">&#34;world&#34;</span><span class="p">,</span><span class="w"> </span><span class="s">&#34;flink&#34;</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="n">source</span><span class="p">.</span><span class="na">sinkTo</span><span class="p">(</span><span class="n">fileSink</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="n">env</span><span class="p">.</span><span class="na">execute</span><span class="p">();</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="n">DataStream</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">env</span><span class="p">.</span><span class="na">fromData</span><span class="p">(</span><span class="s">&#34;hello&#34;</span><span class="p">,</span><span class="w"> </span><span class="s">&#34;world&#34;</span><span class="p">,</span><span class="w"> </span><span class="s">&#34;flink&#34;</span><span class="p">);</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="n">source</span><span class="p">.</span><span class="na">sinkTo</span><span class="p">(</span><span class="n">fileSink</span><span class="p">);</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="n">env</span><span class="p">.</span><span class="na">execute</span><span class="p">();</span><span class="w">
 </span></span></span></code></pre></div><p>完整执行流程：</p>
 <pre tabindex="0"><code>用户代码 ---&gt; StreamGraph ---&gt; JobGraph ---&gt; ExecutionGraph ---&gt; 物理执行
    |              |              |               |                  |
@@ -192,35 +195,35 @@
 <h4 id="入口streamexecutionenvironment">入口：StreamExecutionEnvironment</h4>
 <p>当调用 <code>env.fromData()</code> 时，实际执行的是：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// StreamExecutionEnvironment.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">DataStreamSource</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">fromData</span><span class="p">(</span><span class="n">OUT</span><span class="p">...</span><span class="w"> </span><span class="n">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">DataStreamSource</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">fromData</span><span class="p">(</span><span class="n">OUT</span><span class="p">...</span><span class="w"> </span><span class="n">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">fromData</span><span class="p">(</span><span class="n">Arrays</span><span class="p">.</span><span class="na">asList</span><span class="p">(</span><span class="n">data</span><span class="p">));</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">DataStreamSource</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">fromData</span><span class="p">(</span><span class="n">Collection</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">DataStreamSource</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">fromData</span><span class="p">(</span><span class="n">Collection</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 推断数据类型</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">TypeInformation</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">typeInfo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TypeExtractor</span><span class="p">.</span><span class="na">getForObject</span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="na">iterator</span><span class="p">().</span><span class="na">next</span><span class="p">());</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 创建 Source Function</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">fromCollection</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">typeInfo</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><p>关键方法 <code>addSource()</code>：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// StreamExecutionEnvironment.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">DataStreamSource</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">addSource</span><span class="p">(</span><span class="n">SourceFunction</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">function</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">DataStreamSource</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">addSource</span><span class="p">(</span><span class="n">SourceFunction</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">function</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 核心：向 transformations 列表添加一个 LegacySourceTransformation</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">TypeInformation</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">outTypeInfo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">extractTypeInfo</span><span class="p">(</span><span class="n">function</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">StreamSource</span><span class="o">&lt;</span><span class="n">OUT</span><span class="p">,</span><span class="w"> </span><span class="o">?&gt;</span><span class="w"> </span><span class="n">sourceOperator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StreamSource</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">function</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DataStreamSource</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="n">outTypeInfo</span><span class="p">,</span><span class="w"> </span><span class="n">sourceOperator</span><span class="p">,</span><span class="w"> </span><span class="n">isParallel</span><span class="p">,</span><span class="w"> </span><span class="n">sourceName</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><p><strong>关键数据结构</strong>：<code>transformations</code> 是一个 <code>List&lt;Transformation&lt;?&gt;&gt;</code> ，存储了所有的算子转换。</p>
 <h4 id="datastream-的链式调用">DataStream 的链式调用</h4>
 <p>每次调用 <code>map()</code>, <code>filter()</code>, <code>sinkTo()</code> 等方法，都会创建新的 <code>Transformation</code> 并加入列表：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// DataStream.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="n">SingleOutputStreamOperator</span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">map</span><span class="p">(</span><span class="n">MapFunction</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="n">mapper</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="n">SingleOutputStreamOperator</span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">map</span><span class="p">(</span><span class="n">MapFunction</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="n">mapper</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">TypeInformation</span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="n">outType</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TypeExtractor</span><span class="p">.</span><span class="na">getMapReturnTypes</span><span class="p">(...);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 创建 OneInputTransformation</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">transform</span><span class="p">(</span><span class="s">&#34;Map&#34;</span><span class="p">,</span><span class="w"> </span><span class="n">outType</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StreamMap</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">clean</span><span class="p">(</span><span class="n">mapper</span><span class="p">)));</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">protected</span><span class="w"> </span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="n">SingleOutputStreamOperator</span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">transform</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">operatorName</span><span class="p">,</span><span class="w"> 
+</span></span></span><span class="line"><span class="cl"><span class="kd">protected</span><span class="w"> </span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="n">SingleOutputStreamOperator</span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">transform</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">operatorName</span><span class="p">,</span><span class="w"> 
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">TypeInformation</span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="n">outTypeInfo</span><span class="p">,</span><span class="w"> </span><span class="n">OneInputStreamOperator</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="n">operator</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 创建 Transformation</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">OneInputTransformation</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="n">transformation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">OneInputTransformation</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="w">
@@ -232,7 +235,7 @@
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 加入 transformations 列表</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">getExecutionEnvironment</span><span class="p">().</span><span class="na">addOperator</span><span class="p">(</span><span class="n">transformation</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SingleOutputStreamOperator</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">environment</span><span class="p">,</span><span class="w"> </span><span class="n">transformation</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><p><strong>Transformation 继承体系</strong>：</p>
 <pre tabindex="0"><code>Transformation&lt;T&gt;
 ├── SourceTransformation          # Source 算子
@@ -243,29 +246,29 @@
 └── UnionTransformation           # union 算子
 </code></pre><h4 id="execute-触发-streamgraph-生成">execute() 触发 StreamGraph 生成</h4>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// StreamExecutionEnvironment.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="n">JobExecutionResult</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">jobName</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="n">JobExecutionResult</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">jobName</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 生成 StreamGraph</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">StreamGraph</span><span class="w"> </span><span class="n">streamGraph</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getStreamGraph</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 提交执行</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">execute</span><span class="p">(</span><span class="n">streamGraph</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="n">StreamGraph</span><span class="w"> </span><span class="nf">getStreamGraph</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="n">StreamGraph</span><span class="w"> </span><span class="nf">getStreamGraph</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 核心：StreamGraphGenerator 遍历 transformations 生成 StreamGraph</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">getStreamGraphGenerator</span><span class="p">(</span><span class="n">transformations</span><span class="p">).</span><span class="na">generate</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><p><strong>StreamGraphGenerator 核心逻辑</strong>：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// StreamGraphGenerator.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="n">StreamGraph</span><span class="w"> </span><span class="nf">generate</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="n">StreamGraph</span><span class="w"> </span><span class="nf">generate</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">streamGraph</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StreamGraph</span><span class="p">(</span><span class="n">executionConfig</span><span class="p">,</span><span class="w"> </span><span class="n">checkpointConfig</span><span class="p">,</span><span class="w"> </span><span class="p">...);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 遍历所有 transformation，转换为 StreamNode</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Transformation</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="n">transformation</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">transformations</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">transform</span><span class="p">(</span><span class="n">transformation</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">streamGraph</span><span class="p">;</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">private</span><span class="w"> </span><span class="n">Collection</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">transform</span><span class="p">(</span><span class="n">Transformation</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="n">transform</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">private</span><span class="w"> </span><span class="n">Collection</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">transform</span><span class="p">(</span><span class="n">Transformation</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="n">transform</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 根据不同类型的 Transformation 调用不同的转换方法</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">transform</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">OneInputTransformation</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">transformOneInputTransform</span><span class="p">((</span><span class="n">OneInputTransformation</span><span class="o">&lt;?</span><span class="p">,</span><span class="w"> </span><span class="o">?&gt;</span><span class="p">)</span><span class="w"> </span><span class="n">transform</span><span class="p">);</span><span class="w">
@@ -273,10 +276,10 @@
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">transformSource</span><span class="p">((</span><span class="n">SourceTransformation</span><span class="o">&lt;?&gt;</span><span class="p">)</span><span class="w"> </span><span class="n">transform</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// ... 其他类型</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><p><strong>StreamGraph 核心数据结构</strong>：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// StreamGraph.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">StreamGraph</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">StreamGraph</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 节点：算子</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">Integer</span><span class="p">,</span><span class="w"> </span><span class="n">StreamNode</span><span class="o">&gt;</span><span class="w"> </span><span class="n">streamNodes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 边：数据流向</span><span class="w">
@@ -285,27 +288,27 @@
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">sources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// Sink 节点 ID 列表</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">sinks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c1">// StreamNode.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">StreamNode</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// StreamNode.java</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">StreamNode</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">id</span><span class="p">;</span><span class="w">                           </span><span class="c1">// 节点 ID</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">operatorName</span><span class="p">;</span><span class="w">                    </span><span class="c1">// 算子名称</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">StreamOperatorFactory</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="n">operatorFactory</span><span class="p">;</span><span class="w">  </span><span class="c1">// 算子工厂</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">StreamEdge</span><span class="o">&gt;</span><span class="w"> </span><span class="n">inEdges</span><span class="p">;</span><span class="w">               </span><span class="c1">// 输入边</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">StreamEdge</span><span class="o">&gt;</span><span class="w"> </span><span class="n">outEdges</span><span class="p">;</span><span class="w">              </span><span class="c1">// 输出边</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">parallelism</span><span class="p">;</span><span class="w">                        </span><span class="c1">// 并行度</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="第二阶段jobgraph-生成">第二阶段：JobGraph 生成</h3>
 <p>StreamGraph 生成后，需要转换为 JobGraph 用于提交：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// StreamGraph.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="n">JobGraph</span><span class="w"> </span><span class="nf">getJobGraph</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="n">JobGraph</span><span class="w"> </span><span class="nf">getJobGraph</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">StreamingJobGraphGenerator</span><span class="p">.</span><span class="na">createJobGraph</span><span class="p">(</span><span class="k">this</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><p><strong>核心优化：算子链（Operator Chaining）</strong></p>
 <p>JobGraph 生成时会进行算子链优化，将可以合并的算子放到同一个 Task 中执行：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// StreamingJobGraphGenerator.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">createChain</span><span class="p">(...)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">createChain</span><span class="p">(...)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 判断是否可以 chain</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">isChainable</span><span class="p">(</span><span class="n">currentOperator</span><span class="p">,</span><span class="w"> </span><span class="n">downstreamOperator</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c1">// 合并到同一个 JobVertex</span><span class="w">
@@ -314,10 +317,10 @@
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c1">// 创建新的 JobVertex</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">createJobVertex</span><span class="p">(</span><span class="n">currentOperator</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c1">// 判断是否可以 chain 的条件</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isChainable</span><span class="p">(</span><span class="n">StreamEdge</span><span class="w"> </span><span class="n">edge</span><span class="p">,</span><span class="w"> </span><span class="n">StreamGraph</span><span class="w"> </span><span class="n">streamGraph</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// 判断是否可以 chain 的条件</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isChainable</span><span class="p">(</span><span class="n">StreamEdge</span><span class="w"> </span><span class="n">edge</span><span class="p">,</span><span class="w"> </span><span class="n">StreamGraph</span><span class="w"> </span><span class="n">streamGraph</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 下游算子只有一个输入</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 上下游算子在同一个 slot sharing group</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 3. 上下游并行度相同</span><span class="w">
@@ -330,82 +333,82 @@
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">edge</span><span class="p">.</span><span class="na">getPartitioner</span><span class="p">()</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">ForwardPartitioner</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">upStreamOperator</span><span class="p">.</span><span class="na">getChainingStrategy</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">ChainingStrategy</span><span class="p">.</span><span class="na">NEVER</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">downStreamOperator</span><span class="p">.</span><span class="na">getChainingStrategy</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">ChainingStrategy</span><span class="p">.</span><span class="na">HEAD</span><span class="p">;</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><p><strong>JobGraph 核心数据结构</strong>：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// JobGraph.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">JobGraph</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">JobGraph</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">JobID</span><span class="w"> </span><span class="n">jobID</span><span class="p">;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 顶点：一个 JobVertex 对应一个或多个 chained 的算子</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">JobVertexID</span><span class="p">,</span><span class="w"> </span><span class="n">JobVertex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">taskVertices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">LinkedHashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c1">// JobVertex.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">JobVertex</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// JobVertex.java</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">JobVertex</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">JobVertexID</span><span class="w"> </span><span class="n">id</span><span class="p">;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">IntermediateDataSet</span><span class="o">&gt;</span><span class="w"> </span><span class="n">results</span><span class="p">;</span><span class="w">      </span><span class="c1">// 输出数据集</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">JobEdge</span><span class="o">&gt;</span><span class="w"> </span><span class="n">inputs</span><span class="p">;</span><span class="w">                   </span><span class="c1">// 输入边</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">parallelism</span><span class="p">;</span><span class="w">                              </span><span class="c1">// 并行度</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">invokableClassName</span><span class="p">;</span><span class="w">                    </span><span class="c1">// Task 类名</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="第三阶段作业提交与调度">第三阶段：作业提交与调度</h3>
 <h4 id="dispatcher-接收作业">Dispatcher 接收作业</h4>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// Dispatcher.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">Acknowledge</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">submitJob</span><span class="p">(</span><span class="n">JobGraph</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">Acknowledge</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">submitJob</span><span class="p">(</span><span class="n">JobGraph</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 持久化 JobGraph</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">jobGraphStore</span><span class="p">.</span><span class="na">putJobGraph</span><span class="p">(</span><span class="n">jobGraph</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 创建 JobMaster</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">runJob</span><span class="p">(</span><span class="n">jobGraph</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">runJob</span><span class="p">(</span><span class="n">JobGraph</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">runJob</span><span class="p">(</span><span class="n">JobGraph</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 创建 JobManagerRunner，内部包含 JobMaster</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">JobManagerRunner</span><span class="w"> </span><span class="n">jobManagerRunner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">createJobManagerRunner</span><span class="p">(</span><span class="n">jobGraph</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">jobManagerRunner</span><span class="p">.</span><span class="na">start</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h4 id="jobmaster-生成-executiongraph">JobMaster 生成 ExecutionGraph</h4>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// JobMaster.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="nf">JobMaster</span><span class="p">(...,</span><span class="w"> </span><span class="n">JobGraph</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">,</span><span class="w"> </span><span class="p">...)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="nf">JobMaster</span><span class="p">(...,</span><span class="w"> </span><span class="n">JobGraph</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">,</span><span class="w"> </span><span class="p">...)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 核心：从 JobGraph 生成 ExecutionGraph</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">executionGraph</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">createAndRestoreExecutionGraph</span><span class="p">(</span><span class="n">jobGraph</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">private</span><span class="w"> </span><span class="n">ExecutionGraph</span><span class="w"> </span><span class="nf">createExecutionGraph</span><span class="p">(</span><span class="n">JobGraph</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">private</span><span class="w"> </span><span class="n">ExecutionGraph</span><span class="w"> </span><span class="nf">createExecutionGraph</span><span class="p">(</span><span class="n">JobGraph</span><span class="w"> </span><span class="n">jobGraph</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// ExecutionGraphBuilder 构建 ExecutionGraph</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ExecutionGraphBuilder</span><span class="p">.</span><span class="na">buildGraph</span><span class="p">(</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">jobGraph</span><span class="p">,</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">configuration</span><span class="p">,</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">slotProvider</span><span class="p">,</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="p">...);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><p><strong>ExecutionGraph 核心数据结构</strong>：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// ExecutionGraph.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ExecutionGraph</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ExecutionGraph</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// JobVertex -&gt; ExecutionJobVertex 的映射</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">JobVertexID</span><span class="p">,</span><span class="w"> </span><span class="n">ExecutionJobVertex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tasks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 所有的 Execution（Task 实例）</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">ExecutionAttemptID</span><span class="p">,</span><span class="w"> </span><span class="n">Execution</span><span class="o">&gt;</span><span class="w"> </span><span class="n">currentExecutions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c1">// ExecutionJobVertex.java（对应 JobVertex）</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ExecutionJobVertex</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// ExecutionJobVertex.java（对应 JobVertex）</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ExecutionJobVertex</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ExecutionVertex</span><span class="o">[]</span><span class="w"> </span><span class="n">taskVertices</span><span class="p">;</span><span class="w">  </span><span class="c1">// 并行度个 ExecutionVertex</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c1">// ExecutionVertex.java（对应一个并行实例）</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ExecutionVertex</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// ExecutionVertex.java（对应一个并行实例）</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ExecutionVertex</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ExecutionJobVertex</span><span class="w"> </span><span class="n">jobVertex</span><span class="p">;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">subTaskIndex</span><span class="p">;</span><span class="w">      </span><span class="c1">// 子任务索引</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Execution</span><span class="w"> </span><span class="n">currentExecution</span><span class="p">;</span><span class="w">  </span><span class="c1">// 当前执行实例</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c1">// Execution.java（一次执行尝试）</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Execution</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// Execution.java（一次执行尝试）</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Execution</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ExecutionVertex</span><span class="w"> </span><span class="n">vertex</span><span class="p">;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ExecutionAttemptID</span><span class="w"> </span><span class="n">attemptId</span><span class="p">;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// CREATED -&gt; SCHEDULED -&gt; DEPLOYING -&gt; RUNNING -&gt; FINISHED</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">ExecutionState</span><span class="w"> </span><span class="n">state</span><span class="p">;</span><span class="w">        
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">LogicalSlot</span><span class="w"> </span><span class="n">assignedResource</span><span class="p">;</span><span class="w">  </span><span class="c1">// 分配的 slot</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><p><strong>图的转换关系</strong>：</p>
 <pre tabindex="0"><code>StreamGraph          JobGraph              ExecutionGraph
 -----------          --------              --------------
@@ -416,14 +419,14 @@ StreamNode    ---&gt;   JobVertex      ---&gt;   ExecutionJobVertex
                                               Execution (实际执行)
 </code></pre><h4 id="scheduler-调度-task">Scheduler 调度 Task</h4>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// DefaultScheduler.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">startScheduling</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">startScheduling</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 分配 slot</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">allocateSlots</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 部署 Task</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">deployTasks</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">deployTasks</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">ExecutionVertex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">vertices</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">deployTasks</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">ExecutionVertex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">vertices</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">ExecutionVertex</span><span class="w"> </span><span class="n">vertex</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">vertices</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c1">// 获取分配的 slot</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">LogicalSlot</span><span class="w"> </span><span class="n">slot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vertex</span><span class="p">.</span><span class="na">getCurrentExecution</span><span class="p">().</span><span class="na">getAssignedResource</span><span class="p">();</span><span class="w">
@@ -432,30 +435,30 @@ StreamNode    ---&gt;   JobVertex      ---&gt;   ExecutionJobVertex
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c1">// 向 TaskManager 提交 Task</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">slot</span><span class="p">.</span><span class="na">getTaskManagerGateway</span><span class="p">().</span><span class="na">submitTask</span><span class="p">(</span><span class="n">tdd</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="第四阶段taskmanager-执行">第四阶段：TaskManager 执行</h3>
 <h4 id="task-启动">Task 启动</h4>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// TaskExecutor.java（TaskManager 的 RPC 端点）</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">Acknowledge</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">submitTask</span><span class="p">(</span><span class="n">TaskDeploymentDescriptor</span><span class="w"> </span><span class="n">tdd</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">Acknowledge</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">submitTask</span><span class="p">(</span><span class="n">TaskDeploymentDescriptor</span><span class="w"> </span><span class="n">tdd</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 创建 Task 对象</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">Task</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Task</span><span class="p">(</span><span class="n">tdd</span><span class="p">,</span><span class="w"> </span><span class="p">...);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 注册到 TaskSlot</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">taskSlotTable</span><span class="p">.</span><span class="na">addTask</span><span class="p">(</span><span class="n">task</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 3. 启动 Task 线程</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">task</span><span class="p">.</span><span class="na">startTaskThread</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c1">// Task.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">run</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// Task.java</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">run</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 加载用户代码</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">invokable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">loadAndInstantiateInvokable</span><span class="p">(</span><span class="n">userCodeClassLoader</span><span class="p">,</span><span class="w"> </span><span class="n">nameOfInvokableClass</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 执行 Task</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">invokable</span><span class="p">.</span><span class="na">invoke</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h4 id="streamtask-执行流程">StreamTask 执行流程</h4>
 <p><code>StreamTask</code> 是所有流式 Task 的基类：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// StreamTask.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">abstract</span><span class="w"> </span><span class="kd">class</span> <span class="nc">StreamTask</span><span class="o">&lt;</span><span class="n">OUT</span><span class="p">,</span><span class="w"> </span><span class="n">OP</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">StreamOperator</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">abstract</span><span class="w"> </span><span class="kd">class</span> <span class="nc">StreamTask</span><span class="o">&lt;</span><span class="n">OUT</span><span class="p">,</span><span class="w"> </span><span class="n">OP</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">StreamOperator</span><span class="o">&lt;</span><span class="n">OUT</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">invoke</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c1">// 1. 初始化</span><span class="w">
@@ -483,20 +486,20 @@ StreamNode    ---&gt;   JobVertex      ---&gt;   ExecutionJobVertex
 </span></span></span><span class="line"><span class="cl"><span class="w">            </span><span class="n">inputProcessor</span><span class="p">.</span><span class="na">processInput</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h4 id="数据处理流程">数据处理流程</h4>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// StreamInputProcessor.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="n">InputStatus</span><span class="w"> </span><span class="nf">processInput</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="n">InputStatus</span><span class="w"> </span><span class="nf">processInput</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 从 InputGate 读取数据</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">BufferOrEvent</span><span class="w"> </span><span class="n">bufferOrEvent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">inputGate</span><span class="p">.</span><span class="na">getNext</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 反序列化</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">StreamRecord</span><span class="o">&lt;</span><span class="n">IN</span><span class="o">&gt;</span><span class="w"> </span><span class="n">record</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">deserializer</span><span class="p">.</span><span class="na">getNextRecord</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 3. 调用算子处理</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">operator</span><span class="p">.</span><span class="na">processElement</span><span class="p">(</span><span class="n">record</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c1">// StreamMap.java（以 map 算子为例）</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">StreamMap</span><span class="o">&lt;</span><span class="n">IN</span><span class="p">,</span><span class="w"> </span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">AbstractUdfStreamOperator</span><span class="o">&lt;</span><span class="n">OUT</span><span class="p">,</span><span class="w"> </span><span class="n">MapFunction</span><span class="o">&lt;</span><span class="n">IN</span><span class="p">,</span><span class="w"> </span><span class="n">OUT</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// StreamMap.java（以 map 算子为例）</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">StreamMap</span><span class="o">&lt;</span><span class="n">IN</span><span class="p">,</span><span class="w"> </span><span class="n">OUT</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">AbstractUdfStreamOperator</span><span class="o">&lt;</span><span class="n">OUT</span><span class="p">,</span><span class="w"> </span><span class="n">MapFunction</span><span class="o">&lt;</span><span class="n">IN</span><span class="p">,</span><span class="w"> </span><span class="n">OUT</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nd">@Override</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">processElement</span><span class="p">(</span><span class="n">StreamRecord</span><span class="o">&lt;</span><span class="n">IN</span><span class="o">&gt;</span><span class="w"> </span><span class="n">element</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w">
@@ -505,21 +508,21 @@ StreamNode    ---&gt;   JobVertex      ---&gt;   ExecutionJobVertex
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c1">// 2. 输出到下游</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">output</span><span class="p">.</span><span class="na">collect</span><span class="p">(</span><span class="n">element</span><span class="p">.</span><span class="na">replace</span><span class="p">(</span><span class="n">result</span><span class="p">));</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h3 id="第五阶段checkpoint-机制">第五阶段：Checkpoint 机制</h3>
 <h4 id="checkpoint-触发">Checkpoint 触发</h4>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// CheckpointCoordinator.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">triggerCheckpoint</span><span class="p">(</span><span class="kt">long</span><span class="w"> </span><span class="n">timestamp</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">triggerCheckpoint</span><span class="p">(</span><span class="kt">long</span><span class="w"> </span><span class="n">timestamp</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 生成 checkpoint ID</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kt">long</span><span class="w"> </span><span class="n">checkpointId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">checkpointIdCounter</span><span class="p">.</span><span class="na">getAndIncrement</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 向所有 Source Task 发送 barrier</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">ExecutionVertex</span><span class="w"> </span><span class="n">sourceTask</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">sourceTasks</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">sourceTask</span><span class="p">.</span><span class="na">getCurrentExecution</span><span class="p">().</span><span class="na">triggerCheckpoint</span><span class="p">(</span><span class="n">checkpointId</span><span class="p">,</span><span class="w"> </span><span class="n">timestamp</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h4 id="barrier-传播与对齐">Barrier 传播与对齐</h4>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// CheckpointBarrierHandler.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">processBarrier</span><span class="p">(</span><span class="n">CheckpointBarrier</span><span class="w"> </span><span class="n">barrier</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">channelIndex</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">processBarrier</span><span class="p">(</span><span class="n">CheckpointBarrier</span><span class="w"> </span><span class="n">barrier</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">channelIndex</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 记录收到的 barrier</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">barrierCount</span><span class="o">[</span><span class="n">channelIndex</span><span class="o">]++</span><span class="p">;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 检查是否所有 channel 都收到了 barrier</span><span class="w">
@@ -529,83 +532,83 @@ StreamNode    ---&gt;   JobVertex      ---&gt;   ExecutionJobVertex
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="c1">// 4. 向下游发送 barrier</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">output</span><span class="p">.</span><span class="na">emitBarrier</span><span class="p">(</span><span class="n">barrier</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h4 id="状态快照">状态快照</h4>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="c1">// StreamTask.java</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">triggerCheckpoint</span><span class="p">(</span><span class="kt">long</span><span class="w"> </span><span class="n">checkpointId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">triggerCheckpoint</span><span class="p">(</span><span class="kt">long</span><span class="w"> </span><span class="n">checkpointId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 1. 对所有算子做状态快照</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">StreamOperator</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="n">operator</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">operatorChain</span><span class="p">.</span><span class="na">getAllOperators</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="n">operator</span><span class="p">.</span><span class="na">snapshotState</span><span class="p">(</span><span class="n">checkpointId</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">}</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 2. 上报 checkpoint 完成</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">reportCheckpointComplete</span><span class="p">(</span><span class="n">checkpointId</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
 </span></span></span></code></pre></div><h2 id="关键类速查表">关键类速查表</h2>
 <table>
-<thead>
-<tr>
-<th>阶段</th>
-<th>关键类</th>
-<th>职责</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Client</td>
-<td><code>StreamExecutionEnvironment</code></td>
-<td>用户程序入口，管理 transformations</td>
-</tr>
-<tr>
-<td>Client</td>
-<td><code>StreamGraphGenerator</code></td>
-<td>生成 StreamGraph</td>
-</tr>
-<tr>
-<td>Client</td>
-<td><code>StreamingJobGraphGenerator</code></td>
-<td>生成 JobGraph，算子链优化</td>
-</tr>
-<tr>
-<td>Master</td>
-<td><code>Dispatcher</code></td>
-<td>接收作业，创建 JobMaster</td>
-</tr>
-<tr>
-<td>Master</td>
-<td><code>JobMaster</code></td>
-<td>作业协调，生成 ExecutionGraph</td>
-</tr>
-<tr>
-<td>Master</td>
-<td><code>DefaultScheduler</code></td>
-<td>调度 Task 到 TaskManager</td>
-</tr>
-<tr>
-<td>Master</td>
-<td><code>CheckpointCoordinator</code></td>
-<td>触发和协调 checkpoint</td>
-</tr>
-<tr>
-<td>Worker</td>
-<td><code>TaskExecutor</code></td>
-<td>TaskManager 的 RPC 端点</td>
-</tr>
-<tr>
-<td>Worker</td>
-<td><code>Task</code></td>
-<td>执行单元，包装 StreamTask</td>
-</tr>
-<tr>
-<td>Worker</td>
-<td><code>StreamTask</code></td>
-<td>流式 Task 基类，核心处理循环</td>
-</tr>
-<tr>
-<td>Worker</td>
-<td><code>OperatorChain</code></td>
-<td>管理 chained 算子</td>
-</tr>
-</tbody>
+	<thead>
+			<tr>
+					<th>阶段</th>
+					<th>关键类</th>
+					<th>职责</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Client</td>
+					<td><code>StreamExecutionEnvironment</code></td>
+					<td>用户程序入口，管理 transformations</td>
+			</tr>
+			<tr>
+					<td>Client</td>
+					<td><code>StreamGraphGenerator</code></td>
+					<td>生成 StreamGraph</td>
+			</tr>
+			<tr>
+					<td>Client</td>
+					<td><code>StreamingJobGraphGenerator</code></td>
+					<td>生成 JobGraph，算子链优化</td>
+			</tr>
+			<tr>
+					<td>Master</td>
+					<td><code>Dispatcher</code></td>
+					<td>接收作业，创建 JobMaster</td>
+			</tr>
+			<tr>
+					<td>Master</td>
+					<td><code>JobMaster</code></td>
+					<td>作业协调，生成 ExecutionGraph</td>
+			</tr>
+			<tr>
+					<td>Master</td>
+					<td><code>DefaultScheduler</code></td>
+					<td>调度 Task 到 TaskManager</td>
+			</tr>
+			<tr>
+					<td>Master</td>
+					<td><code>CheckpointCoordinator</code></td>
+					<td>触发和协调 checkpoint</td>
+			</tr>
+			<tr>
+					<td>Worker</td>
+					<td><code>TaskExecutor</code></td>
+					<td>TaskManager 的 RPC 端点</td>
+			</tr>
+			<tr>
+					<td>Worker</td>
+					<td><code>Task</code></td>
+					<td>执行单元，包装 StreamTask</td>
+			</tr>
+			<tr>
+					<td>Worker</td>
+					<td><code>StreamTask</code></td>
+					<td>流式 Task 基类，核心处理循环</td>
+			</tr>
+			<tr>
+					<td>Worker</td>
+					<td><code>OperatorChain</code></td>
+					<td>管理 chained 算子</td>
+			</tr>
+	</tbody>
 </table>
 <h2 id="调试技巧">调试技巧</h2>
 <h3 id="关键断点位置">关键断点位置</h3>
@@ -662,7 +665,7 @@ StreamNode    ---&gt;   JobVertex      ---&gt;   ExecutionJobVertex
       </div>
     </footer>
 
-    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式"}</script>
+    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","recentPosts":[{"date":"2026/11/11","summary":"文字是思想的延伸，但内心世界的丰富，远不是文字能表达得清的； 为什么要写作 起源于表达欲 生而为人，都有表达欲，作为社会化的动物，渴望跟其他人交互，渴望在这个世界留下一些东西，这是人的本能。本质上是跟这个世界建立连接，因 …","tag":"note","title":"关于写作","url":"/note/2026/11/11/%E5%85%B3%E4%BA%8E%E5%86%99%E4%BD%9C/"},{"date":"2026/10/21","summary":"用{理论}解释{现象} 问题 {一句话写出要解释的问题} 1. 理论与前提 采用**{理论}**。 其前提是**{前提}**：{前提内容} {前提的争议} 2. 核心概念 {概念}：{定义} {概念}：{定义} 3. 机 …","tag":"journal","title":"理论解释问题模板","url":"/note/2026/10/21/%E7%90%86%E8%AE%BA%E8%A7%A3%E9%87%8A%E9%97%AE%E9%A2%98%E6%A8%A1%E6%9D%BF/"},{"date":"2026/10/21","summary":"问题 为什么近几十年许多国家贫富差距在拉大？ 1. 理论与前提 采用马克思的剩余价值理论。 其前提是劳动价值论：商品的价值由生产它所需的社会必要劳动时间决定，资本本身不创造新价值。","tag":"journal","title":"剩余价值理论解释贫富差距问题","url":"/note/2026/10/21/%E5%89%A9%E4%BD%99%E4%BB%B7%E5%80%BC%E7%90%86%E8%AE%BA%E8%A7%A3%E9%87%8A%E8%B4%AB%E5%AF%8C%E5%B7%AE%E8%B7%9D%E9%97%AE%E9%A2%98/"},{"date":"2026/01/05","summary":"本文档详细梳理 Flink 中的 RPC（远程过程调用）体系架构，包括 RPC 系统的初始化流程、核心类关系以及各组件之间的通信模式。 1. 整体架构概览 Flink 的 RPC 体系基于 Apache Pekko (原 …","tag":"Flink","title":"Flink源码-RPC体系","url":"/post/2026/01/05/flink%E6%BA%90%E7%A0%81-rpc%E4%BD%93%E7%B3%BB/"},{"date":"2025/12/26","summary":"详细梳理 Flink 中从 Client 提交作业到任务在 TaskManager 上执行的完整流程。 1. 整体流程概览 Client 提交 JobGraph ↓ REST API (JobSubmitHandler) …","tag":"Flink","title":"Flink源码-Jobmanager作业提交与调度","url":"/post/2025/12/26/flink%E6%BA%90%E7%A0%81-jobmanager%E4%BD%9C%E4%B8%9A%E6%8F%90%E4%BA%A4%E4%B8%8E%E8%B0%83%E5%BA%A6/"}],"searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式","totalPosts":83}</script>
     <script src="/js/hugo-zen.js" defer></script>
     
   </body>

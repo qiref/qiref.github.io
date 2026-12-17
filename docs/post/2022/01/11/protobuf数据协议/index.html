@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ProtoBuf数据协议 · 大道至简</title>
-    <meta name="description" content="摘要：ProtoBuf(Protocol Buffers)是一种跨平台、语言无关、可扩展的序列化结构数据的方法，可用于网络数据交换及数据存储。">
+    <meta name="description" content="摘要：ProtoBuf(Protocol Buffers)是一种跨平台、语言无关、可扩展的序列化结构数据的方法，可用于网络数据交换及数据存储。
+Protocol Buffers介绍 不同于 XML 、JSON 这种文本格式数据，Protocol Buffers 是一种二进制格式数据。在Protocol Buffers …">
     <script>
       (function () {
         try {
@@ -28,7 +29,7 @@
   </head>
   <body class="is-single">
     <div id="search-modal" class="search-modal" aria-hidden="true"
-         data-search-index="/index.json"
+         data-search-client="/_search/client.min.e13003a04110eb02b6a977746a99534be189efe6755363a6b6bba4d6de988553.js"
          data-url-home="/"
          data-url-post="/post/"
          data-url-note="/note/"
@@ -160,14 +161,14 @@
 <p>Protocol Buffers 在使用前需要先定义好协议文件，以 <code>.proto</code> 为后缀的文件就是Protocol Buffers 的协议文件。</p>
 <p>Example:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-protobuf" data-lang="protobuf"><span class="line"><span class="cl"><span class="c1">// 指定protobuf的版本，proto3是最新的语法版本
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">syntax</span> <span class="o">=</span> <span class="s">&#34;proto3&#34;</span><span class="p">;</span><span class="err">
-</span></span></span><span class="line"><span class="cl"><span class="err">
-</span></span></span><span class="line"><span class="cl"><span class="err"></span><span class="c1">// 定义数据结构，message 你可以想象成java的class，c语言中的struct
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="kd">message</span> <span class="nc">Response</span> <span class="p">{</span><span class="err">
-</span></span></span><span class="line"><span class="cl"><span class="err"></span>  <span class="kt">string</span> <span class="n">data</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>   <span class="c1">// 定义一个string类型的字段，字段名字为data, 序号为1
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span>  <span class="kt">int32</span> <span class="n">status</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span>   <span class="c1">// 定义一个int32类型的字段，字段名字为status, 序号为2
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="p">}</span><span class="err">
-</span></span></span></code></pre></div><p>如果 A 和 B 要基于 Protocol Buffers 协议进行通信，那么在通信前，A 和 B 都需要有同一份协议文件，所以在 Protocol Buffers 数据传输过程中，不需要数据的 <code>Schema</code> 信息；</p>
+</span></span></span><span class="line"><span class="cl"><span class="k">syntax</span> <span class="o">=</span> <span class="s">&#34;proto3&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// 定义数据结构，message 你可以想象成java的class，c语言中的struct
+</span></span></span><span class="line"><span class="cl"><span class="kd">message</span> <span class="nc">Response</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="kt">string</span> <span class="n">data</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>   <span class="c1">// 定义一个string类型的字段，字段名字为data, 序号为1
+</span></span></span><span class="line"><span class="cl">  <span class="kt">int32</span> <span class="n">status</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span>   <span class="c1">// 定义一个int32类型的字段，字段名字为status, 序号为2
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>如果 A 和 B 要基于 Protocol Buffers 协议进行通信，那么在通信前，A 和 B 都需要有同一份协议文件，所以在 Protocol Buffers 数据传输过程中，不需要数据的 <code>Schema</code> 信息；</p>
 <h2 id="protocol-buffers软件">Protocol Buffers软件</h2>
 <p>值得一提的是，Protocol Buffers 可以安装软件，将指定的 <code>proto</code> 协议文件转换为多种编程语言代码，并且提供了序列化和反序列化等一系列方法库。</p>
 <p>下载地址： <a href="https://github.com/protocolbuffers/protobuf/releases">https://github.com/protocolbuffers/protobuf/releases</a></p>
@@ -184,18 +185,18 @@
 </span></span><span class="line"><span class="cl">   <span class="nt">&lt;version&gt;</span>3.9.1<span class="nt">&lt;/version&gt;</span>
 </span></span><span class="line"><span class="cl"><span class="nt">&lt;/dependency&gt;</span>
 </span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="line"><span class="cl"><span class="n">ResponseOuterClass</span><span class="p">.</span><span class="na">Response</span><span class="p">.</span><span class="na">Builder</span><span class="w"> </span><span class="n">builder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ResponseOuterClass</span><span class="p">.</span><span class="na">Response</span><span class="p">.</span><span class="na">newBuilder</span><span class="p">();</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c1">// 设置字段值</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="n">builder</span><span class="p">.</span><span class="na">setData</span><span class="p">(</span><span class="s">&#34;hello www.tizi365.com&#34;</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="n">builder</span><span class="p">.</span><span class="na">setStatus</span><span class="p">(</span><span class="n">200</span><span class="p">);</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// 设置字段值</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="n">builder</span><span class="p">.</span><span class="na">setData</span><span class="p">(</span><span class="s">&#34;hello www.tizi365.com&#34;</span><span class="p">);</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="n">builder</span><span class="p">.</span><span class="na">setStatus</span><span class="p">(</span><span class="n">200</span><span class="p">);</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w"> </span><span class="n">ResponseOuterClass</span><span class="p">.</span><span class="na">Response</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="na">build</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w"> </span><span class="c1">// 将数据根据protobuf格式，转化为字节数组</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w"> </span><span class="kt">byte</span><span class="o">[]</span><span class="w"> </span><span class="n">byteArray</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">response</span><span class="p">.</span><span class="na">toByteArray</span><span class="p">();</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c1">// 反序列化,二进制数据</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="n">ResponseOuterClass</span><span class="p">.</span><span class="na">Response</span><span class="w"> </span><span class="n">newResponse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ResponseOuterClass</span><span class="p">.</span><span class="na">Response</span><span class="p">.</span><span class="na">parseFrom</span><span class="p">(</span><span class="n">byteArray</span><span class="p">);</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">newResponse</span><span class="p">.</span><span class="na">getData</span><span class="p">());</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">newResponse</span><span class="p">.</span><span class="na">getStatus</span><span class="p">());</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// 反序列化,二进制数据</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="n">ResponseOuterClass</span><span class="p">.</span><span class="na">Response</span><span class="w"> </span><span class="n">newResponse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ResponseOuterClass</span><span class="p">.</span><span class="na">Response</span><span class="p">.</span><span class="na">parseFrom</span><span class="p">(</span><span class="n">byteArray</span><span class="p">);</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">newResponse</span><span class="p">.</span><span class="na">getData</span><span class="p">());</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">newResponse</span><span class="p">.</span><span class="na">getStatus</span><span class="p">());</span><span class="w">
 </span></span></span></code></pre></div><h2 id="protocol-buffers-编码">Protocol Buffers 编码</h2>
 <p>Protocol Buffers 编码主要借助 <code>Varint</code> 和 <code>ZigZag</code> 算法实现，这也使得 Protocol Buffers 有更优秀的传输效率。</p>
 <p>在理解这两个算法前，首先需要回顾一下计算机二进制表示的几种方式：</p>
@@ -309,7 +310,7 @@
       </div>
     </footer>
 
-    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式"}</script>
+    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","recentPosts":[{"date":"2026/11/11","summary":"文字是思想的延伸，但内心世界的丰富，远不是文字能表达得清的； 为什么要写作 起源于表达欲 生而为人，都有表达欲，作为社会化的动物，渴望跟其他人交互，渴望在这个世界留下一些东西，这是人的本能。本质上是跟这个世界建立连接，因 …","tag":"note","title":"关于写作","url":"/note/2026/11/11/%E5%85%B3%E4%BA%8E%E5%86%99%E4%BD%9C/"},{"date":"2026/10/21","summary":"用{理论}解释{现象} 问题 {一句话写出要解释的问题} 1. 理论与前提 采用**{理论}**。 其前提是**{前提}**：{前提内容} {前提的争议} 2. 核心概念 {概念}：{定义} {概念}：{定义} 3. 机 …","tag":"journal","title":"理论解释问题模板","url":"/note/2026/10/21/%E7%90%86%E8%AE%BA%E8%A7%A3%E9%87%8A%E9%97%AE%E9%A2%98%E6%A8%A1%E6%9D%BF/"},{"date":"2026/10/21","summary":"问题 为什么近几十年许多国家贫富差距在拉大？ 1. 理论与前提 采用马克思的剩余价值理论。 其前提是劳动价值论：商品的价值由生产它所需的社会必要劳动时间决定，资本本身不创造新价值。","tag":"journal","title":"剩余价值理论解释贫富差距问题","url":"/note/2026/10/21/%E5%89%A9%E4%BD%99%E4%BB%B7%E5%80%BC%E7%90%86%E8%AE%BA%E8%A7%A3%E9%87%8A%E8%B4%AB%E5%AF%8C%E5%B7%AE%E8%B7%9D%E9%97%AE%E9%A2%98/"},{"date":"2026/01/05","summary":"本文档详细梳理 Flink 中的 RPC（远程过程调用）体系架构，包括 RPC 系统的初始化流程、核心类关系以及各组件之间的通信模式。 1. 整体架构概览 Flink 的 RPC 体系基于 Apache Pekko (原 …","tag":"Flink","title":"Flink源码-RPC体系","url":"/post/2026/01/05/flink%E6%BA%90%E7%A0%81-rpc%E4%BD%93%E7%B3%BB/"},{"date":"2025/12/26","summary":"详细梳理 Flink 中从 Client 提交作业到任务在 TaskManager 上执行的完整流程。 1. 整体流程概览 Client 提交 JobGraph ↓ REST API (JobSubmitHandler) …","tag":"Flink","title":"Flink源码-Jobmanager作业提交与调度","url":"/post/2025/12/26/flink%E6%BA%90%E7%A0%81-jobmanager%E4%BD%9C%E4%B8%9A%E6%8F%90%E4%BA%A4%E4%B8%8E%E8%B0%83%E5%BA%A6/"}],"searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式","totalPosts":83}</script>
     <script src="/js/hugo-zen.js" defer></script>
     
   </body>

@@ -4,7 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Go语言指针 · 大道至简</title>
-    <meta name="description" content="摘要：Go支持指针，允许在程序中通过引用传递值或者数据结构。 go语言中的指针和C语言中的指针类似，但比C语言中的指针更简单。 // Go语言取地址">
+    <meta name="description" content="摘要：Go支持指针，允许在程序中通过引用传递值或者数据结构。
+go语言中的指针和C语言中的指针类似，但比C语言中的指针更简单。
+// Go语言取地址符号是&amp;，放到变量前会返回对应变量的内存地址 var i1 int = 1 var j = i1 fmt.Println(&amp;i1) …">
     <script>
       (function () {
         try {
@@ -28,7 +30,7 @@
   </head>
   <body class="is-single">
     <div id="search-modal" class="search-modal" aria-hidden="true"
-         data-search-index="/index.json"
+         data-search-client="/_search/client.min.e13003a04110eb02b6a977746a99534be189efe6755363a6b6bba4d6de988553.js"
          data-url-home="/"
          data-url-post="/post/"
          data-url-note="/note/"
@@ -148,23 +150,23 @@
       <p>摘要：Go支持指针，允许在程序中通过引用传递值或者数据结构。</p>
 <hr>
 <p>go语言中的指针和C语言中的指针类似，但比C语言中的指针更简单。</p>
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// Go语言取地址符号是&amp;，放到变量前会返回对应变量的内存地址
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="kd">var</span> <span class="nx">i1</span> <span class="kt">int</span> <span class="p">=</span> <span class="mi">1</span>
-</span></span><span class="line"><span class="cl"><span class="kd">var</span> <span class="nx">j</span> <span class="p">=</span> <span class="nx">i1</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">i1</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">j</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="c1">// 定义指针变量 var var_name *var_type
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="nx">s</span> <span class="o">:=</span> <span class="s">&#34;sss&#34;</span>
-</span></span><span class="line"><span class="cl"><span class="nx">p</span> <span class="o">:=</span> <span class="mi">2181</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="kd">var</span> <span class="nx">ip</span> <span class="o">*</span><span class="kt">string</span> <span class="p">=</span> <span class="o">&amp;</span><span class="nx">s</span>
-</span></span><span class="line"><span class="cl"><span class="kd">var</span> <span class="nx">port</span> <span class="o">*</span><span class="kt">int</span> <span class="p">=</span> <span class="o">&amp;</span><span class="nx">p</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="o">*</span><span class="nx">ip</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="o">*</span><span class="nx">port</span><span class="p">)</span>
-</span></span></code></pre></div><p>变量、指针和地址三者的关系是，每个变量都拥有地址，指针的值就是地址。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// Go语言取地址符号是&amp;，放到变量前会返回对应变量的内存地址</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">var</span><span class="w"> </span><span class="nx">i1</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">var</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">i1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">i1</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">j</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// 定义指针变量 var var_name *var_type</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">s</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="s">&#34;sss&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">p</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">2181</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">var</span><span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="o">*</span><span class="kt">string</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">s</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">var</span><span class="w"> </span><span class="nx">port</span><span class="w"> </span><span class="o">*</span><span class="kt">int</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">p</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="o">*</span><span class="nx">ip</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="o">*</span><span class="nx">port</span><span class="p">)</span><span class="w">
+</span></span></span></code></pre></div><p>变量、指针和地址三者的关系是，每个变量都拥有地址，指针的值就是地址。</p>
 <p>通过<code>&amp;</code> 获取对应变量的内存地址。 通过<code>*</code> 获取指针的值，也就是指针取值。取地址操作符 <code>&amp;</code> 和取值操作符 <code>*</code> 是一对互补操作符，<code>&amp;</code> 取出地址，<code>*</code> 根据地址取出地址指向的值。</p>
 <p>变量、指针地址、指针变量、取地址、取值的相互关系和特性如下：</p>
 <ul>
@@ -175,102 +177,102 @@
 <h2 id="通过new创建指针">通过New()创建指针</h2>
 <p>Go语言还提供了另外一种方法来创建指针变量，格式如下：
 new(type) 这个type可以为int。</p>
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// create ptr by new()
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="kd">func</span> <span class="nf">createPtr</span><span class="p">()</span> <span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="nx">str</span> <span class="o">:=</span> <span class="nb">new</span><span class="p">(</span><span class="kt">string</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">    <span class="o">*</span><span class="nx">str</span> <span class="p">=</span> <span class="s">&#34;ssss&#34;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">    <span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;str is : &#34;</span><span class="p">,</span> <span class="nx">str</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">    <span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;*str is : &#34;</span><span class="p">,</span> <span class="o">*</span><span class="nx">str</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">    <span class="c1">// str is :  0xc000116050
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="c1">// *str is :  ssss
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="p">}</span>
-</span></span></code></pre></div><p>new() 函数可以创建一个对应类型的指针，创建过程会分配内存，被创建的指针指向默认值。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// create ptr by new()</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">func</span><span class="w"> </span><span class="nf">createPtr</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nx">str</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">new</span><span class="p">(</span><span class="kt">string</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="o">*</span><span class="nx">str</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">&#34;ssss&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;str is : &#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">str</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;*str is : &#34;</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="nx">str</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// str is :  0xc000116050</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// *str is :  ssss</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
+</span></span></span></code></pre></div><p>new() 函数可以创建一个对应类型的指针，创建过程会分配内存，被创建的指针指向默认值。</p>
 <h2 id="数组指针">数组指针</h2>
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="kd">const</span> <span class="nx">numlen</span> <span class="p">=</span> <span class="mi">4</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="c1">// 数组指针
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="nx">nums</span> <span class="o">:=</span> <span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="c1">// 指针数组的长度必须等与数组长度
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="kd">var</span> <span class="nx">ptr</span> <span class="p">[</span><span class="nx">numlen</span><span class="p">]</span><span class="o">*</span><span class="kt">int</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="k">for</span> <span class="nx">i2</span> <span class="o">:=</span> <span class="k">range</span> <span class="nx">nums</span> <span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="nx">ptr</span><span class="p">[</span><span class="nx">i2</span><span class="p">]</span> <span class="p">=</span> <span class="o">&amp;</span><span class="nx">nums</span><span class="p">[</span><span class="nx">i2</span><span class="p">]</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="k">for</span> <span class="nx">i</span> <span class="o">:=</span> <span class="mi">0</span><span class="p">;</span> <span class="nx">i</span> <span class="p">&lt;</span> <span class="nx">numlen</span><span class="p">;</span> <span class="nx">i</span><span class="o">++</span> <span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="o">*</span><span class="nx">ptr</span><span class="p">[</span><span class="nx">i</span><span class="p">])</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span></code></pre></div><h2 id="指针的指针">指针的指针</h2>
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// 指针的指针
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="nx">pp</span> <span class="o">:=</span> <span class="mi">12</span>
-</span></span><span class="line"><span class="cl"><span class="nx">p1</span> <span class="o">:=</span> <span class="o">&amp;</span><span class="nx">pp</span>    
-</span></span><span class="line"><span class="cl"><span class="nx">p2</span> <span class="o">:=</span> <span class="o">&amp;</span><span class="nx">p1</span>
-</span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;pp: &#34;</span><span class="p">,</span> <span class="nx">pp</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;p1: &#34;</span><span class="p">,</span> <span class="o">*</span><span class="nx">p1</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;p2: &#34;</span><span class="p">,</span> <span class="o">**</span><span class="nx">p2</span><span class="p">)</span>
-</span></span></code></pre></div><h2 id="函数指针">函数指针</h2>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">const</span><span class="w"> </span><span class="nx">numlen</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">4</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// 数组指针</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">nums</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// 指针数组的长度必须等与数组长度</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">var</span><span class="w"> </span><span class="nx">ptr</span><span class="w"> </span><span class="p">[</span><span class="nx">numlen</span><span class="p">]</span><span class="o">*</span><span class="kt">int</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="k">for</span><span class="w"> </span><span class="nx">i2</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">nums</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nx">ptr</span><span class="p">[</span><span class="nx">i2</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">nums</span><span class="p">[</span><span class="nx">i2</span><span class="p">]</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">numlen</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="o">*</span><span class="nx">ptr</span><span class="p">[</span><span class="nx">i</span><span class="p">])</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
+</span></span></span></code></pre></div><h2 id="指针的指针">指针的指针</h2>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// 指针的指针</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">pp</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">12</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">p1</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">pp</span><span class="w">    
+</span></span></span><span class="line"><span class="cl"><span class="nx">p2</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">p1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;pp: &#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">pp</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;p1: &#34;</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="nx">p1</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;p2: &#34;</span><span class="p">,</span><span class="w"> </span><span class="o">**</span><span class="nx">p2</span><span class="p">)</span><span class="w">
+</span></span></span></code></pre></div><h2 id="函数指针">函数指针</h2>
 <p>谈到函数指针，就不得不提到值传递和引用传递了。函数的参数中，如果是值传递，在函数体内部得到的是参数的拷贝，对参数修改不会影响原始参数；如果是引用传递，在函数体内部的到的就是参数的内存地址，对参数的修改会影响原始参数本身。</p>
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// 值传递
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="kd">func</span> <span class="nf">zeroval</span><span class="p">(</span><span class="nx">ival</span> <span class="kt">int</span><span class="p">)</span> <span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="nx">ival</span> <span class="p">=</span> <span class="mi">0</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="c1">// 引用传递
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="kd">func</span> <span class="nf">zeroptr</span><span class="p">(</span><span class="nx">iptr</span> <span class="o">*</span><span class="kt">int</span><span class="p">)</span> <span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="o">*</span><span class="nx">iptr</span> <span class="p">=</span> <span class="mi">0</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span></code></pre></div><p>zeroval 有一个 int 型参数，所以使用值传递。zeroval函数将从调用方得到一个ival形参的拷贝。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// 值传递</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">func</span><span class="w"> </span><span class="nf">zeroval</span><span class="p">(</span><span class="nx">ival</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nx">ival</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// 引用传递</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">func</span><span class="w"> </span><span class="nf">zeroptr</span><span class="p">(</span><span class="nx">iptr</span><span class="w"> </span><span class="o">*</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="o">*</span><span class="nx">iptr</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
+</span></span></span></code></pre></div><p>zeroval 有一个 int 型参数，所以使用值传递。zeroval函数将从调用方得到一个ival形参的拷贝。</p>
 <p>zeroptr 有一和上面不同的 *int 参数，意味着它用了一个 int指针。函数体内的 *iptr 引用这个指针，从它内存地址得到这个地址对应的当前值。对一个引用的指针赋值将会改变这个指针引用的真实地址的值。</p>
 <p>通过函数指针可以优雅地实现两值交换。</p>
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// 函数指针参数
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="nx">x</span> <span class="o">:=</span> <span class="mi">100</span>
-</span></span><span class="line"><span class="cl"><span class="nx">y</span> <span class="o">:=</span> <span class="mi">200</span>
-</span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;x : &#34;</span><span class="p">,</span> <span class="nx">x</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;y : &#34;</span><span class="p">,</span> <span class="nx">y</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl"><span class="nf">swap</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">x</span><span class="p">,</span> <span class="o">&amp;</span><span class="nx">y</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;x : &#34;</span><span class="p">,</span> <span class="nx">x</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;y : &#34;</span><span class="p">,</span> <span class="nx">y</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="c1">//---
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
-</span></span><span class="line"><span class="cl"><span class="kd">func</span> <span class="nf">swap</span><span class="p">(</span><span class="nx">x</span> <span class="o">*</span><span class="kt">int</span><span class="p">,</span> <span class="nx">y</span> <span class="o">*</span><span class="kt">int</span><span class="p">)</span> <span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="c1">// 优雅的写法
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="o">*</span><span class="nx">x</span><span class="p">,</span> <span class="o">*</span><span class="nx">y</span> <span class="p">=</span> <span class="o">*</span><span class="nx">y</span><span class="p">,</span> <span class="o">*</span><span class="nx">x</span>
-</span></span><span class="line"><span class="cl">    <span class="c1">//tmp := *x
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="c1">//*x = *y
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="c1">//*y = tmp
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="p">}</span>
-</span></span></code></pre></div><p>优雅地实现swap就是通过指针交换两值，如果说交换指针会怎么样呢？</p>
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// swap ptr
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="kd">func</span> <span class="nf">swap1</span><span class="p">(</span><span class="nx">x</span><span class="p">,</span> <span class="nx">y</span> <span class="o">*</span><span class="kt">int</span><span class="p">)</span> <span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="nx">x</span><span class="p">,</span> <span class="nx">y</span> <span class="p">=</span> <span class="nx">y</span><span class="p">,</span> <span class="nx">x</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="c1">// main()
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="nx">aa</span> <span class="o">:=</span> <span class="mi">1</span>
-</span></span><span class="line"><span class="cl"><span class="nx">bb</span> <span class="o">:=</span> <span class="mi">3</span>
-</span></span><span class="line"><span class="cl"><span class="nf">swap1</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">aa</span><span class="p">,</span> <span class="o">&amp;</span><span class="nx">bb</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;aa: &#34;</span><span class="p">,</span> <span class="nx">aa</span><span class="p">,</span> <span class="s">&#34; bb: &#34;</span><span class="p">,</span> <span class="nx">bb</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="c1">// 结果：
-</span></span></span><span class="line"><span class="cl"><span class="c1">// aa:  1  bb:  3
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// 函数指针参数</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">x</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">100</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">y</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">200</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;x : &#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">x</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;y : &#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">y</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nf">swap</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">x</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">y</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;x : &#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">x</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;y : &#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">y</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="cp">//---</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">func</span><span class="w"> </span><span class="nf">swap</span><span class="p">(</span><span class="nx">x</span><span class="w"> </span><span class="o">*</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">y</span><span class="w"> </span><span class="o">*</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="c1">// 优雅的写法</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="o">*</span><span class="nx">x</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="nx">y</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="o">*</span><span class="nx">y</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="nx">x</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="cp">//tmp := *x</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="cp">//*x = *y</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="cp">//*y = tmp</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
+</span></span></span></code></pre></div><p>优雅地实现swap就是通过指针交换两值，如果说交换指针会怎么样呢？</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// swap ptr</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">func</span><span class="w"> </span><span class="nf">swap1</span><span class="p">(</span><span class="nx">x</span><span class="p">,</span><span class="w"> </span><span class="nx">y</span><span class="w"> </span><span class="o">*</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nx">x</span><span class="p">,</span><span class="w"> </span><span class="nx">y</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">y</span><span class="p">,</span><span class="w"> </span><span class="nx">x</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// main()</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">aa</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">bb</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">3</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nf">swap1</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">aa</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">bb</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;aa: &#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">aa</span><span class="p">,</span><span class="w"> </span><span class="s">&#34; bb: &#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">bb</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// 结果：</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// aa:  1  bb:  3</span><span class="w">
 </span></span></span></code></pre></div><p>结果表明，交换是不成功的。上面代码中的 swap1() 函数交换的是 aa 和 bb 的地址，在交换完毕后，aa 和 bb 的变量值确实被交换。但和 aa、bb 关联的两个变量并没有实际关联。这就像写有两座房子的卡片放在桌上一字摊开，交换两座房子的卡片后并不会对两座房子有任何影响。</p>
 <h2 id="空指针">空指针</h2>
 <p>当一个指针被定义后没有分配到任何变量时，它的值为 nil。</p>
 <p>nil 指针也称为空指针。</p>
 <p>nil在概念上和其它语言的null、None、nil、NULL一样，都指代空值。</p>
 <p>一个指针变量通常缩写为 ptr。</p>
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// nilPtr
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="kd">func</span> <span class="nf">nilPtr</span><span class="p">()</span> <span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">var</span> <span class="nx">ptr</span> <span class="o">*</span><span class="kt">int</span>
-</span></span><span class="line"><span class="cl">    <span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;ptr val is : &#34;</span><span class="p">,</span> <span class="nx">ptr</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="c1">// 输出：
-</span></span></span><span class="line"><span class="cl"><span class="c1">// ptr val is :  &lt;nil&gt;
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="c1">// nilPtr</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">func</span><span class="w"> </span><span class="nf">nilPtr</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">ptr</span><span class="w"> </span><span class="o">*</span><span class="kt">int</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="s">&#34;ptr val is : &#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">ptr</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// 输出：</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// ptr val is :  &lt;nil&gt;</span><span class="w">
 </span></span></span></code></pre></div>
     </div>
     <section class="article-comments">
@@ -295,7 +297,7 @@ new(type) 这个type可以为int。</p>
       </div>
     </footer>
 
-    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式"}</script>
+    <script type="application/json" id="zen-config">{"commentsFallbackLink":"前往 GitHub Issues 参与讨论 ↗","commentsFallbackPrefix":"评论区加载受限 · ","copyHeadingLink":"复制章节链接","hasAbout":true,"hasNotes":true,"heatmapCellTpl":"{year}年{month}月 第{week}周：{count} 篇","heatmapJumpTpl":"跳转到 {year} 年文章","navAbout":"关于","navHome":"首页","navHomeHint":"全部归档","navTags":"全部标签","recentPosts":[{"date":"2026/11/11","summary":"文字是思想的延伸，但内心世界的丰富，远不是文字能表达得清的； 为什么要写作 起源于表达欲 生而为人，都有表达欲，作为社会化的动物，渴望跟其他人交互，渴望在这个世界留下一些东西，这是人的本能。本质上是跟这个世界建立连接，因 …","tag":"note","title":"关于写作","url":"/note/2026/11/11/%E5%85%B3%E4%BA%8E%E5%86%99%E4%BD%9C/"},{"date":"2026/10/21","summary":"用{理论}解释{现象} 问题 {一句话写出要解释的问题} 1. 理论与前提 采用**{理论}**。 其前提是**{前提}**：{前提内容} {前提的争议} 2. 核心概念 {概念}：{定义} {概念}：{定义} 3. 机 …","tag":"journal","title":"理论解释问题模板","url":"/note/2026/10/21/%E7%90%86%E8%AE%BA%E8%A7%A3%E9%87%8A%E9%97%AE%E9%A2%98%E6%A8%A1%E6%9D%BF/"},{"date":"2026/10/21","summary":"问题 为什么近几十年许多国家贫富差距在拉大？ 1. 理论与前提 采用马克思的剩余价值理论。 其前提是劳动价值论：商品的价值由生产它所需的社会必要劳动时间决定，资本本身不创造新价值。","tag":"journal","title":"剩余价值理论解释贫富差距问题","url":"/note/2026/10/21/%E5%89%A9%E4%BD%99%E4%BB%B7%E5%80%BC%E7%90%86%E8%AE%BA%E8%A7%A3%E9%87%8A%E8%B4%AB%E5%AF%8C%E5%B7%AE%E8%B7%9D%E9%97%AE%E9%A2%98/"},{"date":"2026/01/05","summary":"本文档详细梳理 Flink 中的 RPC（远程过程调用）体系架构，包括 RPC 系统的初始化流程、核心类关系以及各组件之间的通信模式。 1. 整体架构概览 Flink 的 RPC 体系基于 Apache Pekko (原 …","tag":"Flink","title":"Flink源码-RPC体系","url":"/post/2026/01/05/flink%E6%BA%90%E7%A0%81-rpc%E4%BD%93%E7%B3%BB/"},{"date":"2025/12/26","summary":"详细梳理 Flink 中从 Client 提交作业到任务在 TaskManager 上执行的完整流程。 1. 整体流程概览 Client 提交 JobGraph ↓ REST API (JobSubmitHandler) …","tag":"Flink","title":"Flink源码-Jobmanager作业提交与调度","url":"/post/2025/12/26/flink%E6%BA%90%E7%A0%81-jobmanager%E4%BD%9C%E4%B8%9A%E6%8F%90%E4%BA%A4%E4%B8%8E%E8%B0%83%E5%BA%A6/"}],"searchAriaCtrl":"站内搜索 (Ctrl+K)","searchBrowseTags":"浏览全部标签 →","searchEmptyTpl":"没有找到与 “{query}” 相关的文章","searchFoundTopTpl":"找到 {count} 篇 · 显示前 20","searchFoundTpl":"找到 {count} 篇","searchQuickJump":"快速前往","searchRecent":"最近文章","searchResults":"搜索结果","searchTitleCtrl":"搜索与跳转 (Ctrl+K)","searchTotalTpl":"共 {count} 篇","sectionNote":"思考随笔","sectionPost":"技术文章","themeHint":"外观","themeToDark":"切换深色模式","themeToLight":"切换浅色模式","totalPosts":83}</script>
     <script src="/js/hugo-zen.js" defer></script>
     
   </body>

@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Linux on 大道至简</title>
-    <link>https://qiref.github.io/tags/linux/</link>
-    <description>Recent content in Linux on 大道至简</description>
-    <generator>Hugo</generator>
-    <language>cn-zh</language>
-    <lastBuildDate>Sat, 14 Dec 2019 00:18:23 +0000</lastBuildDate>
-    <atom:link href="https://qiref.github.io/tags/linux/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Centos搭建公共yum源</title>
-      <link>https://qiref.github.io/post/2019/12/14/centos%E6%90%AD%E5%BB%BA%E5%85%AC%E5%85%B1yum%E6%BA%90/</link>
-      <pubDate>Sat, 14 Dec 2019 00:18:23 +0000</pubDate>
-      <guid>https://qiref.github.io/post/2019/12/14/centos%E6%90%AD%E5%BB%BA%E5%85%AC%E5%85%B1yum%E6%BA%90/</guid>
-      <description>摘要：记录在Centos7中如何挂载ISO镜像作yum源，并借助http服务作公共yum源。 部署yum私服 上传centos镜像文件到服务器 mount</description>
-    </item>
-  </channel>
+	<channel>
+		<title>Linux on 大道至简</title>
+		<link>https://qiref.github.io/tags/linux/</link>
+		<description>Recent content in Linux on 大道至简</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Sat, 14 Dec 2019 00:18:23 +0000</lastBuildDate>
+		
+			<atom:link href="https://qiref.github.io/tags/linux/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Centos搭建公共yum源</title>
+				<link>https://qiref.github.io/post/2019/12/14/centos%E6%90%AD%E5%BB%BA%E5%85%AC%E5%85%B1yum%E6%BA%90/</link>
+				<pubDate>Sat, 14 Dec 2019 00:18:23 +0000</pubDate>
+				<guid>https://qiref.github.io/post/2019/12/14/centos%E6%90%AD%E5%BB%BA%E5%85%AC%E5%85%B1yum%E6%BA%90/</guid>
+				<description>&lt;p&gt;摘要：记录在Centos7中如何挂载ISO镜像作yum源，并借助http服务作公共yum源。&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;部署yum私服&#xA;上传centos镜像文件到服务器&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-sh&#34; data-lang=&#34;sh&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;mount -t iso9660 -o loop&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;centos-7-x86_64-dvd-1511.iso /mnt/cdrom/&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;（卸载：umoutn /mnt/cdrom)&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

@@ -39,7 +39,9 @@
     heatmapJumpTpl: 'Jump to {year}',
     heatmapCellTpl: '{year}-{month} W{week}: {count} posts',
     hasNotes: true,
-    hasAbout: true
+    hasAbout: true,
+    totalPosts: 0,
+    recentPosts: []
   };
 
   function readJsonScript(id, fallback) {
@@ -629,7 +631,10 @@
 
     if (!modal || !input || !resultsEl) return;
 
-    var searchIndex = null;
+    var clientUrl = modal.dataset.searchClient || '';
+    var searchClient = null;
+    var searchClientPromise = null;
+    var searchSeq = 0;
     var activeIdx = 0;
     var isOpen = false;
     var isComposing = false;
@@ -641,6 +646,17 @@
     var urlNote = modal.dataset.urlNote || '/note/';
     var urlTags = modal.dataset.urlTags || '/tags/';
     var urlAbout = modal.dataset.urlAbout || '/about/';
+
+    var recentPosts = Array.isArray(CFG.recentPosts) ? CFG.recentPosts : [];
+    var totalPosts = typeof CFG.totalPosts === 'number' ? CFG.totalPosts : recentPosts.length;
+    var recentByUrl = {};
+    recentPosts.forEach(function (p) {
+      if (p && p.url) recentByUrl[p.url] = p;
+    });
+    var containerUrls = {};
+    [urlHome, urlPost, urlNote, urlTags].forEach(function (u) {
+      if (u) containerUrls[u] = true;
+    });
 
     // Entity-safe match highlighting (matches against raw text before HTML escaping)
     function highlight(text, terms) {
@@ -661,56 +677,58 @@
       return out;
     }
 
-    function countOccurrences(haystack, needle) {
-      if (!needle) return 0;
-      var n = 0;
-      var pos = 0;
-      while ((pos = haystack.indexOf(needle, pos)) !== -1) {
-        n++;
-        pos += needle.length;
-        if (n >= 6) break;
+    function loadSearchClient() {
+      if (searchClient) return Promise.resolve(searchClient);
+      if (!clientUrl) return Promise.resolve(null);
+      if (!searchClientPromise) {
+        searchClientPromise = import(clientUrl)
+          .then(function (mod) {
+            if (!mod || typeof mod.createSearch !== 'function') return null;
+            var client = mod.createSearch();
+            return client.init().then(function () {
+              searchClient = client;
+              return client;
+            });
+          })
+          .catch(function () {
+            searchClientPromise = null;
+            return null;
+          });
       }
-      return n;
+      return searchClientPromise;
     }
 
-    function loadIndex() {
-      if (searchIndex) return Promise.resolve(searchIndex);
-      var url = modal.dataset.searchIndex || '/index.json';
-      return fetch(url)
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
-          searchIndex = (data.pages || []).map(function (p) {
-            var tagsArr = Array.isArray(p.tags) ? p.tags : [];
-            var clean = String(p.content || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
-            return Object.assign({}, p, {
-              tags: tagsArr,
-              tagsLower: tagsArr.map(function (t) { return String(t).toLowerCase(); }),
-              titleLower: String(p.title || '').toLowerCase(),
-              cleanContent: clean,
-              contentLower: clean.toLowerCase()
-            });
-          });
-          return searchIndex;
-        })
-        .catch(function () {
-          searchIndex = [];
-          return searchIndex;
-        });
+    function isEmptyContainerPage(r) {
+      var pageUrl = r.pageUrl || r.url || '';
+      if (!containerUrls[pageUrl]) return false;
+      return !String(r.snippet || '').trim();
+    }
+
+    function extractResultMeta(r) {
+      var pageUrl = r.pageUrl || r.url || '';
+      var rec = recentByUrl[pageUrl] || recentByUrl[r.url];
+      if (rec) return { tag: rec.tag || '', date: rec.date || '' };
+      var m = pageUrl.match(/\/(\d{4})\/(\d{2})\/(\d{2})\//);
+      if (m) return { tag: '', date: m[1] + '/' + m[2] + '/' + m[3] };
+      var crumbs = Array.isArray(r.pageCrumbs) ? r.pageCrumbs : [];
+      var parentCrumb = crumbs.length >= 2 ? crumbs[crumbs.length - 2] : '';
+      return { tag: '', date: parentCrumb };
     }
 
     function snippet(content, terms) {
-      if (!content) return '';
-      if (!terms.length) return content.length > 90 ? content.slice(0, 90) + '...' : content;
-      var low = content.toLowerCase();
+      var clean = String(content || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return '';
+      if (!terms.length) return clean.length > 90 ? clean.slice(0, 90) + '...' : clean;
+      var low = clean.toLowerCase();
       var idx = -1;
       terms.forEach(function (t) {
         var i = low.indexOf(t.toLowerCase());
         if (i !== -1 && (idx === -1 || i < idx)) idx = i;
       });
-      if (idx === -1) return content.length > 90 ? content.slice(0, 90) + '...' : content;
+      if (idx === -1) return clean.length > 90 ? clean.slice(0, 90) + '...' : clean;
       var start = Math.max(0, idx - 28);
-      var end = Math.min(content.length, idx + 70);
-      return (start > 0 ? '...' : '') + content.slice(start, end) + (end < content.length ? '...' : '');
+      var end = Math.min(clean.length, idx + 70);
+      return (start > 0 ? '...' : '') + clean.slice(start, end) + (end < clean.length ? '...' : '');
     }
 
     function setActiveItem(idx) {
@@ -732,77 +750,84 @@
       if (el.href) window.location.href = el.href;
     }
 
-    function render(query) {
-      if (!searchIndex) return;
-      var terms = query.trim().split(/\s+/).filter(Boolean);
+    function renderEmpty() {
       activeIdx = 0;
+      var modeLabel = getCurrentMode() === 'dark' ? CFG.themeToLight : CFG.themeToDark;
+      var cmds = [
+        { title: CFG.navHome, hint: CFG.navHomeHint, href: urlHome },
+        { title: CFG.sectionPost, hint: 'Post', href: urlPost }
+      ];
+      if (CFG.hasNotes) cmds.push({ title: CFG.sectionNote, hint: 'Note', href: urlNote });
+      cmds.push({ title: CFG.navTags, hint: 'Tags', href: urlTags });
+      if (CFG.hasAbout) cmds.push({ title: CFG.navAbout, hint: 'About', href: urlAbout });
+      cmds.push({ title: modeLabel, hint: CFG.themeHint, action: 'toggle-theme' });
 
-      if (!terms.length) {
-        var modeLabel = getCurrentMode() === 'dark' ? CFG.themeToLight : CFG.themeToDark;
-        var cmds = [
-          { title: CFG.navHome, hint: CFG.navHomeHint, href: urlHome },
-          { title: CFG.sectionPost, hint: 'Post', href: urlPost }
-        ];
-        if (CFG.hasNotes) cmds.push({ title: CFG.sectionNote, hint: 'Note', href: urlNote });
-        cmds.push({ title: CFG.navTags, hint: 'Tags', href: urlTags });
-        if (CFG.hasAbout) cmds.push({ title: CFG.navAbout, hint: 'About', href: urlAbout });
-        cmds.push({ title: modeLabel, hint: CFG.themeHint, action: 'toggle-theme' });
-
-        var recent = searchIndex.slice(0, 5);
-        var html = '<div class="search-section-label">' + escHtml(CFG.searchQuickJump) + '</div>';
-        cmds.forEach(function (cmd, idx) {
-          var cls = 'search-result-item is-command' + (idx === 0 ? ' active' : '');
-          if (cmd.action) {
-            html += '<button type="button" class="' + cls + '" data-action="' + cmd.action + '">' +
-              '<div class="search-result-top"><span class="search-result-title">' + escHtml(cmd.title) + '</span>' +
-              '<span class="search-result-date">' + escHtml(cmd.hint) + '</span></div></button>';
-          } else {
-            html += '<a class="' + cls + '" href="' + escHtml(cmd.href) + '">' +
-              '<div class="search-result-top"><span class="search-result-title">' + escHtml(cmd.title) + '</span>' +
-              '<span class="search-result-date">' + escHtml(cmd.hint) + '</span></div></a>';
-          }
-        });
-
-        if (recent.length) {
-          html += '<div class="search-section-label">' + escHtml(CFG.searchRecent) + '</div>';
-          recent.forEach(function (p) {
-            var tagHtml = p.tags.length ? '<span class="search-result-tag">#' + escHtml(p.tags[0]) + '</span>' : '';
-            html += '<a class="search-result-item" href="' + escHtml(p.url) + '">' +
-              '<div class="search-result-top"><span class="search-result-title">' + escHtml(p.title) + '</span>' +
-              '<span class="search-result-meta">' + tagHtml + '<span class="search-result-date">' + escHtml(p.date) + '</span></span></div>' +
-              '<div class="search-result-summary">' + escHtml(snippet(p.cleanContent, [])) + '</div></a>';
-          });
+      var html = '<div class="search-section-label">' + escHtml(CFG.searchQuickJump) + '</div>';
+      cmds.forEach(function (cmd, idx) {
+        var cls = 'search-result-item is-command' + (idx === 0 ? ' active' : '');
+        if (cmd.action) {
+          html += '<button type="button" class="' + cls + '" data-action="' + cmd.action + '">' +
+            '<div class="search-result-top"><span class="search-result-title">' + escHtml(cmd.title) + '</span>' +
+            '<span class="search-result-date">' + escHtml(cmd.hint) + '</span></div></button>';
+        } else {
+          html += '<a class="' + cls + '" href="' + escHtml(cmd.href) + '">' +
+            '<div class="search-result-top"><span class="search-result-title">' + escHtml(cmd.title) + '</span>' +
+            '<span class="search-result-date">' + escHtml(cmd.hint) + '</span></div></a>';
         }
+      });
 
-        resultsEl.innerHTML = html;
-        if (countEl) countEl.textContent = fmt(CFG.searchTotalTpl, { count: searchIndex.length });
+      if (recentPosts.length) {
+        html += '<div class="search-section-label">' + escHtml(CFG.searchRecent) + '</div>';
+        recentPosts.forEach(function (p) {
+          var tagHtml = p.tag ? '<span class="search-result-tag">#' + escHtml(p.tag) + '</span>' : '';
+          html += '<a class="search-result-item" href="' + escHtml(p.url) + '">' +
+            '<div class="search-result-top"><span class="search-result-title">' + escHtml(p.title) + '</span>' +
+            '<span class="search-result-meta">' + tagHtml + '<span class="search-result-date">' + escHtml(p.date || '') + '</span></span></div>' +
+            '<div class="search-result-summary">' + escHtml(snippet(p.summary, [])) + '</div></a>';
+        });
+      }
+
+      resultsEl.innerHTML = html;
+      if (countEl) countEl.textContent = fmt(CFG.searchTotalTpl, { count: totalPosts });
+    }
+
+    function render(query) {
+      var trimmed = String(query || '').trim();
+      var seq = ++searchSeq;
+
+      if (!trimmed) {
+        renderEmpty();
         return;
       }
 
-      var matched = [];
-      searchIndex.forEach(function (page) {
-        var score = 0;
-        var ok = true;
-        terms.forEach(function (t) {
-          var q = t.toLowerCase().replace(/^#/, '');
-          if (!q) return;
-          var inTitle = page.titleLower.indexOf(q) !== -1;
-          var inTag = page.tagsLower.some(function (tg) { return tg.indexOf(q) !== -1; });
-          var inBody = page.contentLower.indexOf(q) !== -1;
-          if (!inTitle && !inTag && !inBody) { ok = false; return; }
-          if (inTitle) {
-            score += 12;
-            if (page.titleLower.indexOf(q) === 0) score += 4;
-          }
-          if (inTag) score += 9;
-          if (inBody) score += 2 + Math.min(4, countOccurrences(page.contentLower, q));
-        });
-        if (ok) matched.push({ page: page, score: score });
-      });
+      var normalizedQuery = trimmed.replace(/(^|\s)#(?=\S)/g, '$1');
+      var highlightTerms = normalizedQuery
+        .replace(/"/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean);
 
-      matched.sort(function (a, b) { return b.score - a.score; });
-      var totalMatches = matched.length;
-      var shown = matched.slice(0, 20).map(function (x) { return x.page; });
+      loadSearchClient().then(function (client) {
+        if (seq !== searchSeq) return;
+        if (!client) {
+          renderResults(query, [], 0, highlightTerms);
+          return;
+        }
+        return client.search(normalizedQuery, { limit: 24 }).then(function (res) {
+          if (seq !== searchSeq) return;
+          var raw = (res && Array.isArray(res.results)) ? res.results : [];
+          var filtered = raw.filter(function (r) { return !isEmptyContainerPage(r); });
+          var dropped = raw.length - filtered.length;
+          var totalMatches = Math.max(filtered.length, ((res && res.total) || 0) - dropped);
+          renderResults(query, filtered.slice(0, 20), totalMatches, highlightTerms);
+        });
+      }).catch(function () {
+        if (seq !== searchSeq) return;
+        renderResults(query, [], 0, highlightTerms);
+      });
+    }
+
+    function renderResults(query, shown, totalMatches, highlightTerms) {
+      activeIdx = 0;
 
       if (countEl) {
         countEl.textContent = totalMatches > 20
@@ -817,16 +842,21 @@
         return;
       }
 
-      var cleanTerms = terms.map(function (t) { return t.replace(/^#/, ''); }).filter(Boolean);
       var out = '<div class="search-section-label">' + escHtml(CFG.searchResults) + '</div>';
-      shown.forEach(function (p, i) {
-        var tagHtml = p.tags.length
-          ? '<span class="search-result-tag">#' + highlight(p.tags[0], cleanTerms) + '</span>'
+      shown.forEach(function (r, i) {
+        var meta = extractResultMeta(r);
+        var tagHtml = meta.tag
+          ? '<span class="search-result-tag">#' + highlight(meta.tag, highlightTerms) + '</span>'
           : '';
-        out += '<a class="search-result-item' + (i === 0 ? ' active' : '') + '" href="' + escHtml(p.url) + '">' +
-          '<div class="search-result-top"><span class="search-result-title">' + highlight(p.title, cleanTerms) + '</span>' +
-          '<span class="search-result-meta">' + tagHtml + '<span class="search-result-date">' + escHtml(p.date) + '</span></span></div>' +
-          '<div class="search-result-summary">' + highlight(snippet(p.cleanContent, cleanTerms), cleanTerms) + '</div></a>';
+        var dateHtml = meta.date
+          ? '<span class="search-result-date">' + escHtml(meta.date) + '</span>'
+          : '';
+        var sumHtml = snippet(r.snippet, highlightTerms);
+        out += '<a class="search-result-item' + (i === 0 ? ' active' : '') + '" href="' + escHtml(r.url) + '">' +
+          '<div class="search-result-top"><span class="search-result-title">' + highlight(r.title, highlightTerms) + '</span>' +
+          '<span class="search-result-meta">' + tagHtml + dateHtml + '</span></div>' +
+          (sumHtml ? '<div class="search-result-summary">' + highlight(sumHtml, highlightTerms) + '</div>' : '') +
+          '</a>';
       });
       resultsEl.innerHTML = out;
     }
@@ -836,10 +866,9 @@
       isOpen = true;
       modal.classList.add('is-open');
       modal.setAttribute('aria-hidden', 'false');
-      loadIndex().then(function () {
-        render(input.value);
-        input.focus();
-      });
+      render(input.value);
+      input.focus();
+      loadSearchClient();
     }
 
     function closeSearch() {

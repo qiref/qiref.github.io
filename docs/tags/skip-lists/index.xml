@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Skip Lists on 大道至简</title>
-    <link>https://qiref.github.io/tags/skip-lists/</link>
-    <description>Recent content in Skip Lists on 大道至简</description>
-    <generator>Hugo</generator>
-    <language>cn-zh</language>
-    <lastBuildDate>Sun, 01 Oct 2023 22:05:38 +0800</lastBuildDate>
-    <atom:link href="https://qiref.github.io/tags/skip-lists/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Skip Lists 阅读笔记</title>
-      <link>https://qiref.github.io/post/2023/10/01/skip-lists-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/</link>
-      <pubDate>Sun, 01 Oct 2023 22:05:38 +0800</pubDate>
-      <guid>https://qiref.github.io/post/2023/10/01/skip-lists-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/</guid>
-      <description>算法介绍 《Skip Lists: A Probabilistic Alternative to Balanced Trees》 论文标题翻译就是 跳表: 平衡树的概率性替代方案; 跳表是一种可以用来代替平衡树的数据结构。跳表使用概率</description>
-    </item>
-  </channel>
+	<channel>
+		<title>Skip Lists on 大道至简</title>
+		<link>https://qiref.github.io/tags/skip-lists/</link>
+		<description>Recent content in Skip Lists on 大道至简</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Sun, 01 Oct 2023 22:05:38 +0800</lastBuildDate>
+		
+			<atom:link href="https://qiref.github.io/tags/skip-lists/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Skip Lists 阅读笔记</title>
+				<link>https://qiref.github.io/post/2023/10/01/skip-lists-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/</link>
+				<pubDate>Sun, 01 Oct 2023 22:05:38 +0800</pubDate>
+				<guid>https://qiref.github.io/post/2023/10/01/skip-lists-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/</guid>
+				<description>&lt;h2 id=&#34;算法介绍&#34;&gt;算法介绍&lt;/h2&gt;&#xA;&lt;p&gt;《Skip Lists: A Probabilistic Alternative to Balanced Trees》 论文标题翻译就是 跳表: 平衡树的概率性替代方案; 跳表是一种可以用来代替平衡树的数据结构。跳表使用概率平衡而不是严格强制的平衡，因此跳跃列表中的插入和删除算法比平衡树的等效算法要简单得多并且速度明显更快。&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

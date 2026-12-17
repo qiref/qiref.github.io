@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>投资 on 大道至简</title>
-    <link>https://qiref.github.io/tags/%E6%8A%95%E8%B5%84/</link>
-    <description>Recent content in 投资 on 大道至简</description>
-    <generator>Hugo</generator>
-    <language>cn-zh</language>
-    <lastBuildDate>Wed, 24 Dec 2025 21:29:30 +0800</lastBuildDate>
-    <atom:link href="https://qiref.github.io/tags/%E6%8A%95%E8%B5%84/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>龟龟投资策略</title>
-      <link>https://qiref.github.io/note/2025/12/24/%E9%BE%9F%E9%BE%9F%E6%8A%95%E8%B5%84%E7%AD%96%E7%95%A5/</link>
-      <pubDate>Wed, 24 Dec 2025 21:29:30 +0800</pubDate>
-      <guid>https://qiref.github.io/note/2025/12/24/%E9%BE%9F%E9%BE%9F%E6%8A%95%E8%B5%84%E7%AD%96%E7%95%A5/</guid>
-      <description>龟龟投资组合 流动性投资 一年的生活费，用于保障生活中的临时特殊场景 1-2% 的投资标的，短融ETF，国债逆回购，余额宝 现金流投资 当流动性投资已经超过一</description>
-    </item>
-  </channel>
+	<channel>
+		<title>投资 on 大道至简</title>
+		<link>https://qiref.github.io/tags/%E6%8A%95%E8%B5%84/</link>
+		<description>Recent content in 投资 on 大道至简</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Wed, 24 Dec 2025 21:29:30 +0800</lastBuildDate>
+		
+			<atom:link href="https://qiref.github.io/tags/%E6%8A%95%E8%B5%84/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>龟龟投资策略</title>
+				<link>https://qiref.github.io/note/2025/12/24/%E9%BE%9F%E9%BE%9F%E6%8A%95%E8%B5%84%E7%AD%96%E7%95%A5/</link>
+				<pubDate>Wed, 24 Dec 2025 21:29:30 +0800</pubDate>
+				<guid>https://qiref.github.io/note/2025/12/24/%E9%BE%9F%E9%BE%9F%E6%8A%95%E8%B5%84%E7%AD%96%E7%95%A5/</guid>
+				<description>&lt;h2 id=&#34;龟龟投资组合&#34;&gt;龟龟投资组合&lt;/h2&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;流动性投资&#xA;一年的生活费，用于保障生活中的临时特殊场景&#xA;1-2% 的投资标的，短融ETF，国债逆回购，余额宝&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;现金流投资&#xA;当流动性投资已经超过一年生活费时，可以将多余的资金用于现金流投资&#xA;投资国企、央企股息率高于3%的企业，不考虑股价波动，只收股息&#xA;当选不到好的投资标的时可选择红利底波 ETF 3200 以下&#xA;当现金流能超过一年生活费的30%时，可考虑进一步的投资策略&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;/ol&gt;</description>
+			</item>
+	</channel>
 </rss>

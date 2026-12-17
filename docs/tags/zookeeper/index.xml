@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Zookeeper on 大道至简</title>
-    <link>https://qiref.github.io/tags/zookeeper/</link>
-    <description>Recent content in Zookeeper on 大道至简</description>
-    <generator>Hugo</generator>
-    <language>cn-zh</language>
-    <lastBuildDate>Tue, 21 May 2024 15:53:46 +0800</lastBuildDate>
-    <atom:link href="https://qiref.github.io/tags/zookeeper/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>关于锁的思考和总结(二)</title>
-      <link>https://qiref.github.io/post/2024/05/21/%E5%85%B3%E4%BA%8E%E9%94%81%E7%9A%84%E6%80%9D%E8%80%83%E5%92%8C%E6%80%BB%E7%BB%93%E4%BA%8C/</link>
-      <pubDate>Tue, 21 May 2024 15:53:46 +0800</pubDate>
-      <guid>https://qiref.github.io/post/2024/05/21/%E5%85%B3%E4%BA%8E%E9%94%81%E7%9A%84%E6%80%9D%E8%80%83%E5%92%8C%E6%80%BB%E7%BB%93%E4%BA%8C/</guid>
-      <description>书接上文, 在单机模式下, 可以借助操作系统能力, 使用原子指令去实现锁, 但是在分布式场景中, 这种方案就会无法实现, 因为要竞争锁的进程在不同的机器</description>
-    </item>
-  </channel>
+	<channel>
+		<title>Zookeeper on 大道至简</title>
+		<link>https://qiref.github.io/tags/zookeeper/</link>
+		<description>Recent content in Zookeeper on 大道至简</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Tue, 21 May 2024 15:53:46 +0800</lastBuildDate>
+		
+			<atom:link href="https://qiref.github.io/tags/zookeeper/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>关于锁的思考和总结(二)</title>
+				<link>https://qiref.github.io/post/2024/05/21/%E5%85%B3%E4%BA%8E%E9%94%81%E7%9A%84%E6%80%9D%E8%80%83%E5%92%8C%E6%80%BB%E7%BB%93%E4%BA%8C/</link>
+				<pubDate>Tue, 21 May 2024 15:53:46 +0800</pubDate>
+				<guid>https://qiref.github.io/post/2024/05/21/%E5%85%B3%E4%BA%8E%E9%94%81%E7%9A%84%E6%80%9D%E8%80%83%E5%92%8C%E6%80%BB%E7%BB%93%E4%BA%8C/</guid>
+				<description>&lt;p&gt;书接上文, 在单机模式下, 可以借助操作系统能力, 使用原子指令去实现锁, 但是在分布式场景中, 这种方案就会无法实现, 因为要竞争锁的进程在不同的机器上, 分布式锁因此而诞生.&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

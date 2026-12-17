@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>WAL on 大道至简</title>
-    <link>https://qiref.github.io/tags/wal/</link>
-    <description>Recent content in WAL on 大道至简</description>
-    <generator>Hugo</generator>
-    <language>cn-zh</language>
-    <lastBuildDate>Fri, 13 Oct 2023 11:46:21 +0800</lastBuildDate>
-    <atom:link href="https://qiref.github.io/tags/wal/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Log Structured Merge Tree</title>
-      <link>https://qiref.github.io/post/2023/10/13/log-structured-merge-tree/</link>
-      <pubDate>Fri, 13 Oct 2023 11:46:21 +0800</pubDate>
-      <guid>https://qiref.github.io/post/2023/10/13/log-structured-merge-tree/</guid>
-      <description>基本概念 Log Structured Merge Tree, 其本质上是一种存储数据的方式,通常用于各种存储系统的底层数据结构,通过尽可能减少磁盘随机IO来提升写入性能, 适用于写多读少的</description>
-    </item>
-  </channel>
+	<channel>
+		<title>WAL on 大道至简</title>
+		<link>https://qiref.github.io/tags/wal/</link>
+		<description>Recent content in WAL on 大道至简</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Fri, 13 Oct 2023 11:46:21 +0800</lastBuildDate>
+		
+			<atom:link href="https://qiref.github.io/tags/wal/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Log Structured Merge Tree</title>
+				<link>https://qiref.github.io/post/2023/10/13/log-structured-merge-tree/</link>
+				<pubDate>Fri, 13 Oct 2023 11:46:21 +0800</pubDate>
+				<guid>https://qiref.github.io/post/2023/10/13/log-structured-merge-tree/</guid>
+				<description>&lt;h2 id=&#34;基本概念&#34;&gt;基本概念&lt;/h2&gt;&#xA;&lt;p&gt;&lt;code&gt;Log Structured Merge Tree&lt;/code&gt;, 其本质上是一种存储数据的方式,通常用于各种存储系统的底层数据结构,通过尽可能减少磁盘随机IO来提升写入性能, 适用于写多读少的场景.&lt;/p&gt;&#xA;&lt;h3 id=&#34;随机写和顺序写&#34;&gt;随机写和顺序写&lt;/h3&gt;&#xA;&lt;p&gt;对于一个存储系统而言, 不可避免地需要写入文件到磁盘, 对于常规的写来说, 每来一条数据写一次文件, 数据可能是 &lt;code&gt;add update delete&lt;/code&gt;, 需要频繁操作文件, 每一次写都是一次随机 IO; 为了提高写入速度, &lt;code&gt;LSM Tree&lt;/code&gt; 并不是每一次写操作都把文件写到磁盘, 而是将数据在内存中更新，当内存中的数据达到一定的阈值时，才将这部分数据真正刷新到磁盘文件中. 以这种方式尽可能让每次磁盘 IO 都是顺序写;&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

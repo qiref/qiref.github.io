@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>ProtoBuf on 大道至简</title>
-    <link>https://qiref.github.io/tags/protobuf/</link>
-    <description>Recent content in ProtoBuf on 大道至简</description>
-    <generator>Hugo</generator>
-    <language>cn-zh</language>
-    <lastBuildDate>Tue, 11 Jan 2022 00:18:23 +0000</lastBuildDate>
-    <atom:link href="https://qiref.github.io/tags/protobuf/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>ProtoBuf数据协议</title>
-      <link>https://qiref.github.io/post/2022/01/11/protobuf%E6%95%B0%E6%8D%AE%E5%8D%8F%E8%AE%AE/</link>
-      <pubDate>Tue, 11 Jan 2022 00:18:23 +0000</pubDate>
-      <guid>https://qiref.github.io/post/2022/01/11/protobuf%E6%95%B0%E6%8D%AE%E5%8D%8F%E8%AE%AE/</guid>
-      <description>摘要：ProtoBuf(Protocol Buffers)是一种跨平台、语言无关、可扩展的序列化结构数据的方法，可用于网络数据交换及数据存储。</description>
-    </item>
-  </channel>
+	<channel>
+		<title>ProtoBuf on 大道至简</title>
+		<link>https://qiref.github.io/tags/protobuf/</link>
+		<description>Recent content in ProtoBuf on 大道至简</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Tue, 11 Jan 2022 00:18:23 +0000</lastBuildDate>
+		
+			<atom:link href="https://qiref.github.io/tags/protobuf/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>ProtoBuf数据协议</title>
+				<link>https://qiref.github.io/post/2022/01/11/protobuf%E6%95%B0%E6%8D%AE%E5%8D%8F%E8%AE%AE/</link>
+				<pubDate>Tue, 11 Jan 2022 00:18:23 +0000</pubDate>
+				<guid>https://qiref.github.io/post/2022/01/11/protobuf%E6%95%B0%E6%8D%AE%E5%8D%8F%E8%AE%AE/</guid>
+				<description>&lt;p&gt;摘要：ProtoBuf(Protocol Buffers)是一种跨平台、语言无关、可扩展的序列化结构数据的方法，可用于网络数据交换及数据存储。&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;h2 id=&#34;protocol-buffers介绍&#34;&gt;Protocol Buffers介绍&lt;/h2&gt;&#xA;&lt;p&gt;不同于 &lt;code&gt;XML&lt;/code&gt; 、&lt;code&gt;JSON&lt;/code&gt; 这种文本格式数据，Protocol Buffers 是一种二进制格式数据。在Protocol Buffers 诞生之初，就被赋予两个特点：&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

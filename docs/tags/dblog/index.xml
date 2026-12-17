@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>DBLog on 大道至简</title>
-    <link>https://qiref.github.io/tags/dblog/</link>
-    <description>Recent content in DBLog on 大道至简</description>
-    <generator>Hugo</generator>
-    <language>cn-zh</language>
-    <lastBuildDate>Wed, 09 Aug 2023 10:39:17 +0800</lastBuildDate>
-    <atom:link href="https://qiref.github.io/tags/dblog/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>DBLog 阅读笔记</title>
-      <link>https://qiref.github.io/post/2023/08/09/dblog-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/</link>
-      <pubDate>Wed, 09 Aug 2023 10:39:17 +0800</pubDate>
-      <guid>https://qiref.github.io/post/2023/08/09/dblog-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/</guid>
-      <description>介绍 论文原名: DBLog: A Watermark Based Change-Data-Capture Framework , 基于 Watermark 的 Change-Data-Capture(数据库实时捕获已提交的变更记录) 框架, 本质上是解决数据库同步(全</description>
-    </item>
-  </channel>
+	<channel>
+		<title>DBLog on 大道至简</title>
+		<link>https://qiref.github.io/tags/dblog/</link>
+		<description>Recent content in DBLog on 大道至简</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Wed, 09 Aug 2023 10:39:17 +0800</lastBuildDate>
+		
+			<atom:link href="https://qiref.github.io/tags/dblog/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>DBLog 阅读笔记</title>
+				<link>https://qiref.github.io/post/2023/08/09/dblog-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/</link>
+				<pubDate>Wed, 09 Aug 2023 10:39:17 +0800</pubDate>
+				<guid>https://qiref.github.io/post/2023/08/09/dblog-%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/</guid>
+				<description>&lt;h2 id=&#34;介绍&#34;&gt;介绍&lt;/h2&gt;&#xA;&lt;p&gt;论文原名: &lt;code&gt;DBLog: A Watermark Based Change-Data-Capture Framework&lt;/code&gt; , 基于 &lt;code&gt;Watermark&lt;/code&gt; 的 &lt;code&gt;Change-Data-Capture&lt;/code&gt;(数据库实时捕获已提交的变更记录) 框架, 本质上是解决数据库同步(全量+增量)的框架, &lt;code&gt;Watermark&lt;/code&gt; 是框架使用的一种手段, 在源表中创建表,生成唯一 uuid 并更新表数据, 在源表中就会生成一条变更记录,记作 &lt;code&gt;Watermark&lt;/code&gt; 的变更记录, 通过 &lt;code&gt;High Watermark&lt;/code&gt; 和 &lt;code&gt;Low Watermark &lt;/code&gt; 将变更记录分割, 保证 select chunk 数据包含了增量的变更记录.&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

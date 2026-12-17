@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>B&#43;树 on 大道至简</title>
-    <link>https://qiref.github.io/tags/b&#43;%E6%A0%91/</link>
-    <description>Recent content in B&#43;树 on 大道至简</description>
-    <generator>Hugo</generator>
-    <language>cn-zh</language>
-    <lastBuildDate>Tue, 05 Dec 2023 11:03:22 +0800</lastBuildDate>
-    <atom:link href="https://qiref.github.io/tags/b+%E6%A0%91/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>B&#43;树</title>
-      <link>https://qiref.github.io/post/2023/12/05/b-%E6%A0%91/</link>
-      <pubDate>Tue, 05 Dec 2023 11:03:22 +0800</pubDate>
-      <guid>https://qiref.github.io/post/2023/12/05/b-%E6%A0%91/</guid>
-      <description>B树引入 B树（英语：B-tree），是一种在计算机科学自平衡的树，能够保持数据有序。这种数据结构能够让查找数据、顺序访问、插入数据及删除的动</description>
-    </item>
-  </channel>
+	<channel>
+		<title>B&#43;树 on 大道至简</title>
+		<link>https://qiref.github.io/tags/b&#43;%E6%A0%91/</link>
+		<description>Recent content in B&#43;树 on 大道至简</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Tue, 05 Dec 2023 11:03:22 +0800</lastBuildDate>
+		
+			<atom:link href="https://qiref.github.io/tags/b+%E6%A0%91/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>B&#43;树</title>
+				<link>https://qiref.github.io/post/2023/12/05/b-%E6%A0%91/</link>
+				<pubDate>Tue, 05 Dec 2023 11:03:22 +0800</pubDate>
+				<guid>https://qiref.github.io/post/2023/12/05/b-%E6%A0%91/</guid>
+				<description>&lt;h2 id=&#34;b树引入&#34;&gt;B树引入&lt;/h2&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;B树（英语：B-tree），是一种在计算机科学自平衡的树，能够保持数据有序。这种数据结构能够让查找数据、顺序访问、插入数据及删除的动作，都在对数时间内完成。B树，概括来说是一个一般化的二叉搜索树（binary search tree）一个节点可以拥有2个以上的子节点。与自平衡二叉查找树不同，B树适用于读写相对大的数据块的存储系统，例如磁盘。B树减少定位记录时所经历的中间过程，从而加快访问速度。B树这种数据结构可以用来描述外部存储。这种数据结构常被应用在数据库和文件系统的实现上。&lt;/p&gt;&#xA;&lt;/blockquote&gt;</description>
+			</item>
+	</channel>
 </rss>

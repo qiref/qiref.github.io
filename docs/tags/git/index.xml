@@ -1,33 +1,38 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Git on 大道至简</title>
-    <link>https://qiref.github.io/tags/git/</link>
-    <description>Recent content in Git on 大道至简</description>
-    <generator>Hugo</generator>
-    <language>cn-zh</language>
-    <lastBuildDate>Mon, 09 Aug 2021 00:18:23 +0000</lastBuildDate>
-    <atom:link href="https://qiref.github.io/tags/git/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Git-rebase用法.md</title>
-      <link>https://qiref.github.io/post/2021/08/09/git-rebase%E7%94%A8%E6%B3%95.md/</link>
-      <pubDate>Mon, 09 Aug 2021 00:18:23 +0000</pubDate>
-      <guid>https://qiref.github.io/post/2021/08/09/git-rebase%E7%94%A8%E6%B3%95.md/</guid>
-      <description>摘要：Git rebase 的使用方法。 commit 合并 当多个commit存在时，提交MR会出现很多的commit，review会很困难，这时可以将多个commit</description>
-    </item>
-    <item>
-      <title>Git工程拆分</title>
-      <link>https://qiref.github.io/post/2021/07/08/git%E5%B7%A5%E7%A8%8B%E6%8B%86%E5%88%86/</link>
-      <pubDate>Thu, 08 Jul 2021 00:18:23 +0000</pubDate>
-      <guid>https://qiref.github.io/post/2021/07/08/git%E5%B7%A5%E7%A8%8B%E6%8B%86%E5%88%86/</guid>
-      <description>摘要：Git将工程按目录拆分。 # /project/ # ----/test/ # 将test目录抽成单独的工程 cd /project/test # 拆分子目录 $ git subtree split -P test -b test-new-br $ mkdir ../test-new-br $ cd ../test-new-br # 创建子工程 $ git init $ git pull ../project test-new-br</description>
-    </item>
-    <item>
-      <title>Git学习笔记</title>
-      <link>https://qiref.github.io/post/2019/06/16/git%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</link>
-      <pubDate>Sun, 16 Jun 2019 00:18:23 +0000</pubDate>
-      <guid>https://qiref.github.io/post/2019/06/16/git%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</guid>
-      <description>摘要：学习Git的一些笔记，记录了Git的一些常见命令，以及Git中文件的生命周期。 git文件状态变化 状态说明： Untracked: 刚新加的文件，还没有纳入g</description>
-    </item>
-  </channel>
+	<channel>
+		<title>Git on 大道至简</title>
+		<link>https://qiref.github.io/tags/git/</link>
+		<description>Recent content in Git on 大道至简</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Mon, 09 Aug 2021 00:18:23 +0000</lastBuildDate>
+		
+			<atom:link href="https://qiref.github.io/tags/git/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Git-rebase用法.md</title>
+				<link>https://qiref.github.io/post/2021/08/09/git-rebase%E7%94%A8%E6%B3%95.md/</link>
+				<pubDate>Mon, 09 Aug 2021 00:18:23 +0000</pubDate>
+				<guid>https://qiref.github.io/post/2021/08/09/git-rebase%E7%94%A8%E6%B3%95.md/</guid>
+				<description>&lt;p&gt;摘要：Git rebase 的使用方法。&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;h2 id=&#34;commit-合并&#34;&gt;commit 合并&lt;/h2&gt;&#xA;&lt;p&gt;当多个commit存在时，提交MR会出现很多的commit，review会很困难，这时可以将多个commit合并为一个commit。&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Git工程拆分</title>
+				<link>https://qiref.github.io/post/2021/07/08/git%E5%B7%A5%E7%A8%8B%E6%8B%86%E5%88%86/</link>
+				<pubDate>Thu, 08 Jul 2021 00:18:23 +0000</pubDate>
+				<guid>https://qiref.github.io/post/2021/07/08/git%E5%B7%A5%E7%A8%8B%E6%8B%86%E5%88%86/</guid>
+				<description>&lt;p&gt;摘要：Git将工程按目录拆分。&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-shell&#34; data-lang=&#34;shell&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;c1&#34;&gt;# /project/&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;c1&#34;&gt;# ----/test/&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;c1&#34;&gt;# 将test目录抽成单独的工程&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nb&#34;&gt;cd&lt;/span&gt; /project/test&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;c1&#34;&gt;# 拆分子目录&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;$ git subtree split -P &lt;span class=&#34;nb&#34;&gt;test&lt;/span&gt; -b test-new-br&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;$ mkdir ../test-new-br&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;$ &lt;span class=&#34;nb&#34;&gt;cd&lt;/span&gt; ../test-new-br&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;c1&#34;&gt;# 创建子工程&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;$ git init&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;$ git pull ../project test-new-br&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;c1&#34;&gt;# git log 可以看到历史commit&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;&amp;#x1f635;&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Git学习笔记</title>
+				<link>https://qiref.github.io/post/2019/06/16/git%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</link>
+				<pubDate>Sun, 16 Jun 2019 00:18:23 +0000</pubDate>
+				<guid>https://qiref.github.io/post/2019/06/16/git%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</guid>
+				<description>&lt;p&gt;摘要：学习Git的一些笔记，记录了Git的一些常见命令，以及Git中文件的生命周期。&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;h2 id=&#34;git文件状态变化&#34;&gt;git文件状态变化&lt;/h2&gt;&#xA;&lt;h3 id=&#34;状态说明&#34;&gt;状态说明：&lt;/h3&gt;&#xA;&lt;p&gt;Untracked: 刚新加的文件，还没有纳入git管理范围&lt;/p&gt;&#xA;&lt;p&gt;UnModified: 已经committed的文件&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>
