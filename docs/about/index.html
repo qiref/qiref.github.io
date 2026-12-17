@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>About Hugo Zen · 大道至简</title>
-    <meta name="description" content=" Hugo Zen is a fast, clean, and minimalist Hugo theme designed for technical blogs, architecture essays, and personal notes. Inspired by hugo-xmin and GitHub …">
+    <meta name="description" content=" Hugo Zen is a calm, Swiss-editorial Hugo theme built for long-form technical writing, architecture essays, and personal notes. With zero frontend frameworks …">
     <script>
       (function () {
         try {
@@ -135,27 +135,27 @@
       <h1 class="article-title">About Hugo Zen</h1>
 
       <div class="article-meta-bar">
-        <span>约 6 分钟</span>
+        <span>约 7 分钟</span>
       </div>
     </header>
 
     <div class="editorial-content" id="editorial-content">
       <p><a href="https://github.com/qiref/hugo-zen/blob/master/LICENSE.md"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" loading="lazy" decoding="async" />
 </a>
-<a href="https://gohugo.io"><img src="https://img.shields.io/badge/Hugo-%E2%89%A50.100.0-ff4088.svg" alt="Hugo" loading="lazy" decoding="async" />
+<a href="https://gohugo.io"><img src="https://img.shields.io/badge/Hugo-%E2%89%A50.172.0-ff4088.svg" alt="Hugo" loading="lazy" decoding="async" />
 </a></p>
-<p><strong>Hugo Zen</strong> is a fast, clean, and minimalist Hugo theme designed for technical blogs, architecture essays, and personal notes. Inspired by <a href="https://github.com/yihui/hugo-xmin">hugo-xmin</a> and GitHub Primer Light, it delivers modern reading ergonomics—instant <code>⌘K</code> search, a floating scroll-spy table of contents, a 5-year post contribution heatmap, and zero-JS compile-time syntax highlighting—without heavy frontend frameworks.</p>
+<p><strong>Hugo Zen</strong> is a calm, Swiss-editorial Hugo theme built for long-form technical writing, architecture essays, and personal notes. With zero frontend frameworks and no top navbar clutter, it pairs an uncluttered 660px prose measure with wide borderless code and diagram tracks, a piano-key scroll-spy sidebar TOC, an instant <code>⌘K</code> command palette, automatic light/dark modes, and a 5-year writing activity heatmap.</p>
 <hr>
 <h2 id="-features">✨ Features</h2>
 <ul>
-<li><strong>Minimalist Typography &amp; Reading Layout</strong>: Focused single-column layout (<code>max-width: 800px</code>) with GitHub Primer-inspired typography, clean tables, and subtle dividers.</li>
-<li><strong>Instant <code>⌘K</code> / <code>/</code> Full-Text Search</strong>: Built-in client-side search modal with glassmorphism backdrop, keyword highlighting, snippet extraction, and full keyboard navigation (<code>↑</code> <code>↓</code> <code>↵</code> <code>ESC</code>).</li>
-<li><strong>Floating Minimal TOC Sidebar</strong>: Unobtrusive line-indicator on the right margin that expands into a frosted-glass Table of Contents card on hover, complete with active heading scroll-spy and smooth scrolling.</li>
-<li><strong>5-Year Contribution Heatmap</strong>: GitHub-style post activity heatmap automatically rendered on the homepage.</li>
-<li><strong>Tag Cloud Pill Matrix</strong>: Clean taxonomy pill badges with post counts.</li>
-<li><strong>Atom One Light Syntax Highlighting</strong>: Zero-JS, compile-time syntax highlighting powered by Hugo&rsquo;s native Chroma lexer.</li>
-<li><strong>Dual Content Sections (<code>post</code> &amp; <code>note</code>)</strong>: Separate long-form technical articles (<code>post</code>) from lightweight daily notes (<code>note</code>).</li>
-<li><strong>Zero Hardcoding &amp; Extensible</strong>: Native configuration for Google Analytics (<code>gtag.js</code>), Utterances comments, MathJax/KaTeX passthrough, and custom head/footer partial hooks.</li>
+<li><strong>Swiss Editorial Grid &amp; Distraction-Free Chrome</strong>: No heavy top navigation bar—links live cleanly in the footer and the <code>⌘K</code> command palette, while archives, tags, and heatmaps share a crisp two-column margin rail (<code>110px</code> rail + fluid content).</li>
+<li><strong>Piano-Key Sidebar TOC</strong>: On desktop (<code>≥ 1120px</code>), the left sidebar rests as an unobtrusive piano-key minimap that crossfades into the full H1/H2 table of contents on hover or focus, paired with a zero-jump sticky title and reading progress bar. On narrower screens, a compact frosted-glass sticky bar takes over.</li>
+<li><strong>Dual-Ink Borderless Source Code (<code>IBM Plex Mono</code>)</strong>: Self-hosted Latin WOFF2 subsets of <code>IBM Plex Mono</code> paired with a high-contrast slate-ink Chroma syntax palette on the pure page canvas—zero boxes, zero visible scrollbars, rightward expansion up to <code>900px</code>, and a soft right-edge fade when horizontally scrollable.</li>
+<li><strong>Seamless SVG Diagrams &amp; Compact Tables</strong>: Standalone SVGs, images, and Markdown tables align flush-left with prose and expand naturally up to <code>900px</code> without frames or forced centering. Dark mode automatically softens white-canvas SVGs to prevent glare.</li>
+<li><strong>Light &amp; Dark Modes (WCAG AA/AAA)</strong>: Respects <code>prefers-color-scheme</code> with instant manual toggle, zero flash on load, and live theme synchronization for Utterances comments.</li>
+<li><strong>Instant <code>⌘K</code> / <code>Ctrl+K</code> Command Palette (Hugo Native Search)</strong>: Powered out of the box by Hugo&rsquo;s built-in chunked search index (<code>site.SearchClient</code>) with BM25 ranking, language stemming, CJK tokenization, typo tolerance, quick-jump navigation, entity-safe match highlighting, IME-friendly debouncing, and full keyboard control (<code>↑</code> <code>↓</code> <code>↵</code> <code>ESC</code>).</li>
+<li><strong>5-Year Writing Activity Heatmap</strong>: Borderless compact weekly heatmap on the homepage with clickable year jumps to the archive stream.</li>
+<li><strong>Built-in i18n &amp; Extensibility</strong>: Ships with English (<code>en</code>) and Chinese (<code>zh</code>) translations, native Google Analytics 4 (<code>gtag.js</code>), lazy-loaded Utterances comments with offline fallback, print stylesheet, and <code>head_custom.html</code> / <code>foot_custom.html</code> hooks.</li>
 </ul>
 <hr>
 <h2 id="-installation">🚀 Installation</h2>
@@ -163,12 +163,11 @@
 <p>From the root of your Hugo site:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">git submodule add https://github.com/qiref/hugo-zen.git themes/hugo-zen
 </span></span></code></pre></div><p>Then set <code>theme: &quot;hugo-zen&quot;</code> in your <code>config.yaml</code> (or <code>hugo.yaml</code>).</p>
-<p>To update the theme later:</p>
+<p>To update later:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">git submodule update --remote --merge themes/hugo-zen
 </span></span></code></pre></div><h3 id="option-2-clone-directly">Option 2: Clone Directly</h3>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">git clone https://github.com/qiref/hugo-zen.git themes/hugo-zen
 </span></span></code></pre></div><h3 id="running-the-built-in-demo-examplesite">Running the Built-in Demo (<code>exampleSite</code>)</h3>
-<p>You can preview the theme immediately using the bundled <code>exampleSite</code>:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">git clone https://github.com/qiref/hugo-zen.git
 </span></span><span class="line"><span class="cl"><span class="nb">cd</span> hugo-zen
 </span></span><span class="line"><span class="cl">hugo server -s exampleSite --themesDir ../..
@@ -176,57 +175,61 @@
 <h2 id="-configuration">⚙️ Configuration</h2>
 <p>Below is a complete <code>config.yaml</code> reference:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">baseurl</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;https://example.com/&#34;</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="nt">languageCode</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;en-us&#34;</span><span class="w"> </span><span class="c"># or &#34;cn-zh&#34;</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="nt">defaultContentLanguage</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;zh&#34;</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;My Blog&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">locale</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;en-US&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">defaultContentLanguage</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;en&#34;</span><span class="w"> </span><span class="c"># Built-in i18n: &#34;en&#34; or &#34;zh&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;Hugo Zen&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nt">theme</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;hugo-zen&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="c"># Optional: Google Analytics 4 Measurement ID</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="nt">googleAnalytics</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">services</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">googleAnalytics</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nt">enableEmoji</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">hasCJKLanguage</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nt">footnotereturnlinkcontents</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;↩&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nt">permalinks</span><span class="p">:</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">note</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;/note/:year/:month/:day/:slug/&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">post</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;/post/:year/:month/:day/:slug/&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">note</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;/note/:year/:month/:day/:slug/&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="c"># Required for Cmd+K instant search (/index.json)</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="nt">outputs</span><span class="p">:</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">home</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&#34;HTML&#34;</span><span class="p">,</span><span class="w"> </span><span class="s2">&#34;RSS&#34;</span><span class="p">,</span><span class="w"> </span><span class="s2">&#34;JSON&#34;</span><span class="p">]</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c"># Hugo native search is enabled out of the box via the theme&#39;s hugo.toml.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c"># Set search.enable = false (or params.enableSearch = false) to disable it.</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nt">menu</span><span class="p">:</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">main</span><span class="p">:</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">Home</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;/&#34;</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">footer</span><span class="p">:</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">Posts</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;post/&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">Notes</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;note/&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">2</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">Tags</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;tags/&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">3</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">Note</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;note/&#34;</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">4</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">About</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;about/&#34;</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">5</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">Subscribe</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">4</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">RSS</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;index.xml&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">5</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">GitHub</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;https://github.com/qiref/hugo-zen&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="m">6</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nt">params</span><span class="p">:</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;Personal blog powered by Hugo and hugo-zen.&#34;</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">footer</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;&amp;copy; powered by [Hugo](https://gohugo.io/) &amp; [Hugo Zen](https://github.com/qiref/hugo-zen) 2017 -- {Year}&#34;</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">homePostLimit</span><span class="p">:</span><span class="w"> </span><span class="m">25</span><span class="w">       </span><span class="c"># Number of recent posts displayed on the homepage</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enableHeatmap</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">     </span><span class="c"># Show 5-year post contribution heatmap on the homepage</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enableSearch</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">      </span><span class="c"># Enable Cmd+K / Ctrl+K search trigger and modal</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;A calm, Swiss-editorial Hugo theme for technical blogs and personal notes.&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">since</span><span class="p">:</span><span class="w"> </span><span class="m">2017</span><span class="w">                  </span><span class="c"># Renders &#34;© 2017 – {Year} Site Title&#34; (or set custom `copyright`)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="c"># copyright: &#34;&amp;copy; 2017 – {Year} My Name&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enableHeatmap</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">          </span><span class="c"># Show 5-year writing activity heatmap on homepage</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enableSearch</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">           </span><span class="c"># Enable Cmd+K / Ctrl+K command palette</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">coreTagThreshold</span><span class="p">:</span><span class="w"> </span><span class="m">3</span><span class="w">          </span><span class="c"># Minimum post count for the &#34;Core Topics&#34; tier on /tags/</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">utterances</span><span class="p">:</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;&#34;</span><span class="w">              </span><span class="c"># e.g. &#34;username/repo&#34; (leave empty to disable comments)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;&#34;</span><span class="w">                   </span><span class="c"># e.g. &#34;username/repo&#34; (leave empty to disable comments)</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">issueTerm</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;pathname&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;Comment&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">theme</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;github-light&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">darkTheme</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;github-dark&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nt">markup</span><span class="p">:</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">tableOfContents</span><span class="p">:</span><span class="w">
@@ -235,7 +238,7 @@
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">ordered</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">highlight</span><span class="p">:</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">codeFences</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">noClasses</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">      </span><span class="c"># Required: use semantic Chroma CSS classes</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">noClasses</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">           </span><span class="c"># Required: use semantic Chroma CSS classes</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">guessSyntax</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">tabWidth</span><span class="p">:</span><span class="w"> </span><span class="m">4</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">goldmark</span><span class="p">:</span><span class="w">
@@ -255,14 +258,14 @@
 </span></span></span><span class="line"><span class="cl"><span class="w">              </span>- <span class="l">\)</span><span class="w">
 </span></span></span></code></pre></div><hr>
 <h2 id="-front-matter-parameters">📝 Front Matter Parameters</h2>
-<p>You can customize individual posts via YAML front matter:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nn">---</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;Understanding Distributed Consensus&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nt">date</span><span class="p">:</span><span class="w"> </span><span class="ld">2026-01-15</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nt">author</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;Your Name&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nt">tags</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&#34;Distributed Systems&#34;</span><span class="p">,</span><span class="w"> </span><span class="s2">&#34;Go&#34;</span><span class="p">]</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nt">categories</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&#34;Architecture&#34;</span><span class="p">]</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="nt">toc</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="c"># Set to false to hide the floating TOC sidebar on a specific post</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">toc</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">      </span><span class="c"># Set to false to hide the sidebar TOC on a specific page</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">comments</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="c"># Override Utterances visibility per page</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nn">---</span><span class="w">
 </span></span></span></code></pre></div><table>
 	<thead>
@@ -296,33 +299,42 @@
 					<td style="text-align: left"><code>tags</code></td>
 					<td style="text-align: left"><code>string[]</code></td>
 					<td style="text-align: left"><code>[]</code></td>
-					<td style="text-align: left">Tags rendered as pills in metadata and <code>/tags/</code></td>
+					<td style="text-align: left">Tags displayed in metadata and <code>/tags/</code></td>
 			</tr>
 			<tr>
 					<td style="text-align: left"><code>categories</code></td>
 					<td style="text-align: left"><code>string[]</code></td>
 					<td style="text-align: left"><code>[]</code></td>
-					<td style="text-align: left">Categories rendered in metadata</td>
+					<td style="text-align: left">Categories displayed in metadata</td>
 			</tr>
 			<tr>
 					<td style="text-align: left"><code>toc</code></td>
 					<td style="text-align: left"><code>boolean</code></td>
 					<td style="text-align: left"><code>true</code></td>
-					<td style="text-align: left">Toggle the right-hand floating TOC sidebar</td>
+					<td style="text-align: left">Toggle the piano-key sidebar TOC</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><code>comments</code></td>
+					<td style="text-align: left"><code>boolean</code></td>
+					<td style="text-align: left"><code>true</code> on <code>post</code></td>
+					<td style="text-align: left">Override Utterances comments on a specific page</td>
 			</tr>
 	</tbody>
 </table>
 <hr>
 <h2 id="-customization-hooks">🔌 Customization Hooks</h2>
-<p><strong>Hugo Zen</strong> provides two clean partial hooks so you can inject custom CSS, fonts, or scripts without overriding core templates:</p>
+<p><strong>Hugo Zen</strong> provides two clean partial hooks so you can inject custom styles, fonts, or scripts without modifying theme files:</p>
 <ul>
 <li><code>layouts/partials/head_custom.html</code>: Injected right before <code>&lt;/head&gt;</code>.</li>
-<li><code>layouts/partials/foot_custom.html</code>: Injected inside <code>&lt;footer&gt;</code> before <code>&lt;/body&gt;</code>.</li>
+<li><code>layouts/partials/foot_custom.html</code>: Injected right before <code>&lt;/body&gt;</code>.</li>
 </ul>
 <hr>
 <h2 id="-license--credits">📄 License &amp; Credits</h2>
-<p>Released under the <a href="https://github.com/qiref/hugo-zen/blob/master/LICENSE.md">MIT License</a>.
-Originally inspired by <a href="https://github.com/yihui/hugo-xmin">Yihui Xie&rsquo;s hugo-xmin</a>.</p>
+<p>Released under the <a href="https://github.com/qiref/hugo-zen/blob/master/LICENSE.md">MIT License</a>.</p>
+<ul>
+<li>Originally inspired by <a href="https://github.com/yihui/hugo-xmin">Yihui Xie&rsquo;s hugo-xmin</a>.</li>
+<li>Bundles a Latin WOFF2 subset of <a href="https://github.com/IBM/plex">IBM Plex Mono</a> under the SIL Open Font License 1.1.</li>
+</ul>
 
     </div>
   </article>
