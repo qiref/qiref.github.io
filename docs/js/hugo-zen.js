@@ -38,8 +38,10 @@
     commentsFallbackLink: 'Discuss on GitHub Issues ↗',
     heatmapJumpTpl: 'Jump to {year}',
     heatmapCellTpl: '{year}-{month} W{week}: {count} posts',
+    hasPosts: true,
     hasNotes: true,
     hasAbout: true,
+    hasTags: true,
     totalPosts: 0,
     recentPosts: []
   };
@@ -754,11 +756,11 @@
       activeIdx = 0;
       var modeLabel = getCurrentMode() === 'dark' ? CFG.themeToLight : CFG.themeToDark;
       var cmds = [
-        { title: CFG.navHome, hint: CFG.navHomeHint, href: urlHome },
-        { title: CFG.sectionPost, hint: 'Post', href: urlPost }
+        { title: CFG.navHome, hint: CFG.navHomeHint, href: urlHome }
       ];
+      if (CFG.hasPosts) cmds.push({ title: CFG.sectionPost, hint: 'Post', href: urlPost });
       if (CFG.hasNotes) cmds.push({ title: CFG.sectionNote, hint: 'Note', href: urlNote });
-      cmds.push({ title: CFG.navTags, hint: 'Tags', href: urlTags });
+      if (CFG.hasTags) cmds.push({ title: CFG.navTags, hint: 'Tags', href: urlTags });
       if (CFG.hasAbout) cmds.push({ title: CFG.navAbout, hint: 'About', href: urlAbout });
       cmds.push({ title: modeLabel, hint: CFG.themeHint, action: 'toggle-theme' });
 
